@@ -1,0 +1,157 @@
+{
+ "description": "Hand-built toy network for unit tests and the Nov 18 checkpoint. Coordinates are near Mintal but the roads are fictional. Edge length = straight-line distance x a detour factor >= 1, so straight-line distance never overestimates.",
+ "nodes": [
+  {
+   "id": "S",
+   "y": 7.09,
+   "x": 125.5,
+   "elevation": 20.0
+  },
+  {
+   "id": "H1",
+   "y": 7.09,
+   "x": 125.502,
+   "elevation": 60.0
+  },
+  {
+   "id": "H2",
+   "y": 7.09,
+   "x": 125.504,
+   "elevation": 55.0
+  },
+  {
+   "id": "G",
+   "y": 7.09,
+   "x": 125.506,
+   "elevation": 22.0
+  },
+  {
+   "id": "M",
+   "y": 7.0892,
+   "x": 125.504,
+   "elevation": 35.0
+  },
+  {
+   "id": "F1",
+   "y": 7.0885,
+   "x": 125.501,
+   "elevation": 22.0
+  },
+  {
+   "id": "F2",
+   "y": 7.0885,
+   "x": 125.503,
+   "elevation": 24.0
+  },
+  {
+   "id": "F3",
+   "y": 7.0885,
+   "x": 125.505,
+   "elevation": 23.0
+  },
+  {
+   "id": "D",
+   "y": 7.0912,
+   "x": 125.502,
+   "elevation": 70.0
+  },
+  {
+   "id": "N",
+   "y": 7.0905,
+   "x": 125.505,
+   "elevation": null
+  },
+  {
+   "id": "X",
+   "y": 7.093,
+   "x": 125.503,
+   "elevation": 30.0
+  },
+  {
+   "id": "Y",
+   "y": 7.093,
+   "x": 125.504,
+   "elevation": 31.0
+  }
+ ],
+ "edges": [
+  {
+   "u": "S",
+   "v": "H1",
+   "length": 225.1,
+   "bidirectional": true
+  },
+  {
+   "u": "H1",
+   "v": "H2",
+   "length": 225.1,
+   "bidirectional": true
+  },
+  {
+   "u": "H2",
+   "v": "G",
+   "length": 225.1,
+   "bidirectional": true
+  },
+  {
+   "u": "H1",
+   "v": "M",
+   "length": 249.84,
+   "bidirectional": true
+  },
+  {
+   "u": "M",
+   "v": "G",
+   "length": 249.84,
+   "bidirectional": true
+  },
+  {
+   "u": "S",
+   "v": "F1",
+   "length": 209.99,
+   "bidirectional": true
+  },
+  {
+   "u": "F1",
+   "v": "F2",
+   "length": 227.31,
+   "bidirectional": true
+  },
+  {
+   "u": "F2",
+   "v": "F3",
+   "length": 227.31,
+   "bidirectional": true
+  },
+  {
+   "u": "F3",
+   "v": "G",
+   "length": 209.99,
+   "bidirectional": true
+  },
+  {
+   "u": "H1",
+   "v": "D",
+   "length": 146.78,
+   "bidirectional": true
+  },
+  {
+   "u": "H2",
+   "v": "N",
+   "length": 133.44,
+   "bidirectional": true
+  },
+  {
+   "u": "N",
+   "v": "G",
+   "length": 133.44,
+   "bidirectional": true
+  },
+  {
+   "u": "X",
+   "v": "Y",
+   "length": 110.34,
+   "bidirectional": true
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+osmnx>=2.0
+networkx>=3.2
+geopandas
+rasterio
+numpy
+pandas
+matplotlib
+pytest
+folium
