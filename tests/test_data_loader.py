@@ -147,6 +147,37 @@ def test_build_and_save_writes_processed_report(fake_osm, monkeypatch):
     assert report["raw_network"]["downloaded_on"]
 
 
+def test_persisted_processed_and_toy_datasets_load_offline():
+    toy = data_loader.load_toy_graph()
+    assert toy.number_of_nodes() > 0
+    assert toy.number_of_edges() > 0
+
+    prepared, _ = prepare_graph(toy)
+    with open(config.TOY_GRAPH) as f:
+        fixture = json.load(f)
+    flat_ids = fixture["flat_section"]["node_ids"]
+    limit = fixture["flat_section"]["grade_limit"]
+    flat_grades = [
+        abs(edge["grade"])
+        for u, v, edge in prepared.edges(data=True)
+        if u in flat_ids and v in flat_ids
+    ]
+    assert flat_grades
+    assert max(flat_grades) <= limit
+
+    for activity in ("running", "cycling"):
+        loaded = data_loader.load_processed("mintal", activity)
+        assert loaded.number_of_nodes() > 0
+        assert loaded.number_of_edges() > 0
+        node = next(iter(loaded.nodes.values()))
+        assert isinstance(node["elevation"], float)
+        assert isinstance(node["elevation_filled"], bool)
+        edge = next(iter(loaded.edges(data=True)))[2]
+        assert isinstance(edge["rise"], float)
+        assert isinstance(edge["grade"], float)
+        assert isinstance(edge["grade_clipped"], bool)
+
+
 def test_load_processed_restores_attribute_types(tmp_path, monkeypatch):
     import osmnx as ox
 

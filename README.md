@@ -42,6 +42,41 @@ python checkpoint_demo.py mintal
 | Toy network | hand-built, fictional roads near Mintal | `data/toy/toy_mintal.json` |
 | Landmarks | OSM-derived place listings + nearest-node snapshot | `data/processed/landmarks.json` |
 
+## Processed and toy data schema
+
+Raw and processed caches use explicit JSON/GraphML schemas. `config.RAW_CACHE_SCHEMA`
+and `config.PROCESSED_CACHE_SCHEMA` are currently `1`; sidecars and loaders reject
+unsupported versions.
+
+The processed GraphML (`data/processed/<area>_<activity>.graphml`) is a
+`networkx.MultiDiGraph` with these node attributes:
+
+- `x`, `y`: longitude/latitude in WGS84 (JSON/GraphML float)
+- `elevation`: elevation in metres (float)
+- `elevation_filled`: whether interpolation supplied the elevation (boolean)
+- `elevation_source`: `dem` or `interpolated` (string)
+
+Edge attributes are:
+
+- `length`, `distance_m`: horizontal edge length in metres (float)
+- `rise`: directed elevation change `elevation[v] - elevation[u]` in metres (float)
+- `grade_raw`: directed rise/distance ratio (float)
+- `grade`: grade clipped to `config.GRADE_CLIP` (float)
+- `grade_clipped`: whether the raw grade was clipped (boolean)
+
+The matching `data/processed/<area>_<activity>.json` report stores `schema_version`,
+node/edge counts, fill and removal counts, distance fallbacks, grade anomalies,
+raw-network provenance, DEM provenance, and processed-graph route-pair validation.
+`load_processed()` restores the numeric and boolean types and validates the graph.
+
+The toy JSON (`data/toy/toy_mintal.json`) is schema version `1`. It contains
+`nodes` (`id`, `x`, `y`, `elevation`) and directed `edges` (`u`, `v`, `length`,
+`bidirectional`). `load_toy_graph()` converts it to the same `MultiDiGraph` node/edge
+shape used for routing. The `F1`–`F2`–`F3` `flat_section` is a fixture of low-gradient
+edges (`grade_limit: 0.02`) with missing elevation deliberately used at node `N` to
+exercise interpolation in preprocessing tests. The fixture requires no downloads or
+OSMnx access.
+
 ## Raw OSM cache
 
 `python -m src.data_loader mintal running --raw-only` calls
