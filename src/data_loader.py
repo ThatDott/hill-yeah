@@ -12,7 +12,9 @@ the unit tests use.
 """
 import argparse
 import json
+import math
 from datetime import datetime, timezone
+from pathlib import Path
 
 import networkx as nx
 
@@ -44,6 +46,24 @@ def raw_metadata_path(area, activity):
     """Path to the raw-cache metadata sidecar."""
     _validate_choice(area, activity)
     return config.DATA_RAW / f"{area}_{activity}{config.RAW_METADATA_SUFFIX}"
+
+
+def processed_graph_path(area, activity):
+    """Path to the processed GraphML file for an area/activity pair."""
+    _validate_choice(area, activity)
+    return config.DATA_PROCESSED / f"{area}_{activity}.graphml"
+
+
+def processed_report_path(area, activity):
+    """Path to the preprocessing report sidecar."""
+    _validate_choice(area, activity)
+    return config.DATA_PROCESSED / f"{area}_{activity}.json"
+
+
+def _as_bool(value):
+    if isinstance(value, bool):
+        return value
+    return str(value).lower() == "true"
 
 
 def build_query(area, activity):
@@ -130,6 +150,59 @@ def validate_network(G, area="mintal", activity="running", data=None, strict=Tru
     if strict and not report["ok"]:
         raise GraphValidationError(f"graph validation failed: {report}")
     return report
+
+
+def validate_processed_graph(G, area="mintal", activity="running", data=None, strict=True):
+    """Check that preprocessing produced finite, bounded edge metrics."""
+    from src.landmarks import route_pair
+    from src.preprocessing import find_missing_elevations
+
+    missing = find_missing_elevations(G)
+    invalid_edges = []
+    for u, v, k, edge in G.edges(keys=True, data=True):
+        values = {}
+        for name in ("length", "distance_m", "rise", "grade", "grade_raw"):
+            value = _finite_float(edge.get(name))
+            values[name] = value
+            if value is None:
+                invalid_edges.append(
+                    {"u": u, "v": v, "key": k, "reason": f"missing_{name}"}
+                )
+        if values["grade"] is not None and abs(values["grade"]) > config.GRADE_CLIP + 1e-9:
+            invalid_edges.append({"u": u, "v": v, "key": k, "reason": "grade_out_of_bounds"})
+
+    route_pairs_connected = {}
+    for pair_name in ("hilly_demo", "flat_test"):
+        try:
+            u, v = route_pair(pair_name, G, area, activity, data)
+            route_pairs_connected[pair_name] = nx.has_path(G, u, v)
+        except (KeyError, nx.NetworkXError):
+            route_pairs_connected[pair_name] = None
+
+    report = {
+        "missing_elevations": missing,
+        "invalid_edges": invalid_edges,
+        "route_pairs_connected": route_pairs_connected,
+        "grade_clip": config.GRADE_CLIP,
+        "grade_anomaly_limit": config.GRADE_ANOMALY_LIMIT,
+        "min_reliable_edge_m": config.MIN_RELIABLE_EDGE_M,
+        "ok": (
+            not missing
+            and not invalid_edges
+            and all(connected is True for connected in route_pairs_connected.values())
+        ),
+    }
+    if strict and not report["ok"]:
+        raise GraphValidationError(f"processed graph validation failed: {report}")
+    return report
+
+
+def _finite_float(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 def _atomic_write_json(path, payload):
@@ -224,11 +297,33 @@ def ensure_raw_network(area, activity, refresh=False):
     return G
 
 
-def add_elevations(G, dem_path=config.DEM_PATH):
+def add_elevations(G, dem_path=None):
     """Attach an 'elevation' attribute (metres) to every node from a local DEM raster."""
+    path = Path(dem_path) if dem_path is not None else config.DEM_PATH
+    if not path.exists():
+        raise FileNotFoundError(
+            f"no DEM raster at {path}; run 'python -m src.dem' or set config.DEM_PATH"
+        )
     import osmnx as ox
+    import rasterio
 
-    return ox.elevation.add_node_elevations_raster(G, str(dem_path))
+    with rasterio.open(path) as raster:
+        if raster.crs is None or raster.crs.to_epsg() != 4326:
+            raise ValueError(f"DEM raster must use EPSG:4326, got {raster.crs}")
+        west, south, east, north = raster.bounds
+    for n, data in G.nodes(data=True):
+        x = _finite_float(data.get("x"))
+        y = _finite_float(data.get("y"))
+        if x is None or y is None or not (west <= x <= east and south <= y <= north):
+            raise ValueError(f"node {n} at ({x}, {y}) is outside the DEM bounds")
+
+    G = ox.elevation.add_node_elevations_raster(
+        G, str(path), band=1, cpus=config.DEM_SAMPLE_CPUS
+    )
+    for data in G.nodes.values():
+        if _finite_float(data.get("elevation")) is not None:
+            data["elevation_source"] = "dem"
+    return G
 
 
 def build_and_save(area: str, activity: str, raw_only: bool = False, refresh: bool = False):
@@ -246,20 +341,69 @@ def build_and_save(area: str, activity: str, raw_only: bool = False, refresh: bo
     from src.preprocessing import prepare_graph
 
     G = add_elevations(G)
-    G, report = prepare_graph(G)
-    out = config.DATA_PROCESSED / f"{area}_{activity}.graphml"
+    G, report = prepare_graph(G, area, activity)
+    report["validation"] = validate_processed_graph(G, area, activity, strict=True)
+    report["raw_network"] = {
+        "graph_file": graph_path.name,
+        "metadata_file": raw_metadata_path(area, activity).name,
+        "downloaded_on": metadata["downloaded_on"],
+        "query": metadata["query"],
+    }
+    if config.DEM_METADATA_PATH.exists():
+        with open(config.DEM_METADATA_PATH) as f:
+            report["dem"] = json.load(f)
+    else:
+        report["dem"] = {"path": str(config.DEM_PATH), "metadata": None}
+
     config.DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
-    ox.save_graphml(G, out)
+    out = processed_graph_path(area, activity)
+    _atomic_save_graphml(ox, G, out)
+    report_path = processed_report_path(area, activity)
+    _atomic_write_json(report_path, report)
     print(f"saved {out}: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
-    print("preprocessing report:", report)
+    print(f"preprocessing report {report_path}:", report)
     return out
 
 
-def load_processed(area: str, activity: str):
+def load_processed(area: str, activity: str, strict: bool = True):
     """Load a graph saved by build_and_save()."""
     import osmnx as ox
 
-    return ox.load_graphml(config.DATA_PROCESSED / f"{area}_{activity}.graphml")
+    path = processed_graph_path(area, activity)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"no processed graph for {area}/{activity} at {path}; "
+            f"run 'python -m src.data_loader {area} {activity}'"
+        )
+    if strict:
+        report_path = processed_report_path(area, activity)
+        if not report_path.exists():
+            raise FileNotFoundError(
+                f"no preprocessing report for {area}/{activity} at {report_path}; "
+                f"rebuild with 'python -m src.data_loader {area} {activity}'"
+            )
+        with open(report_path) as f:
+            report = json.load(f)
+        if report.get("schema_version") != config.PROCESSED_CACHE_SCHEMA:
+            raise GraphValidationError(
+                f"unsupported processed schema in {report_path}: "
+                f"{report.get('schema_version')!r}"
+            )
+    return ox.load_graphml(
+        path,
+        node_dtypes={
+            "elevation_filled": _as_bool,
+            "elevation_source": str,
+        },
+        edge_dtypes={
+            "distance_m": float,
+            "grade": float,
+            "grade_clipped": _as_bool,
+            "grade_raw": float,
+            "length": float,
+            "rise": float,
+        },
+    )
 
 
 def load_toy_graph(path=config.TOY_GRAPH):

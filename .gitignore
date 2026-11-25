@@ -1,0 +1,8 @@
+data/raw/*.tif
+data/raw/*.hgt
+data/raw/*.hgt.gz
+data/processed/*.graphml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
