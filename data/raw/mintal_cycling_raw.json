@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "area": "mintal",
+  "activity": "cycling",
+  "source": "OpenStreetMap via OSMnx",
+  "downloaded_on": "2026-11-25",
+  "query": {
+    "schema_version": 1,
+    "area": "mintal",
+    "activity": "cycling",
+    "api": "osmnx.graph_from_point",
+    "center": [
+      7.09,
+      125.501
+    ],
+    "dist": 1500,
+    "dist_type": "bbox",
+    "bbox": [
+      125.487423,
+      7.076526,
+      125.514577,
+      7.103474
+    ],
+    "network_type": "bike",
+    "custom_filter": null,
+    "simplify": true
+  },
+  "query_description": "api=osmnx.graph_from_point center=[7.09, 125.501] dist=1500m dist_type=bbox bbox=[125.487423, 7.076526, 125.514577, 7.103474] network_type=bike custom_filter=None simplify=True",
+  "study_area": {
+    "center": [
+      7.09,
+      125.501
+    ],
+    "dist": 1500,
+    "bbox": [
+      125.487423,
+      7.076526,
+      125.514577,
+      7.103474
+    ]
+  },
+  "graph_file": "mintal_cycling_raw.graphml",
+  "node_count": 1181,
+  "edge_count": 2831,
+  "validation": {
+    "area": "mintal",
+    "activity": "cycling",
+    "nodes": 1181,
+    "edges": 2831,
+    "has_nodes": true,
+    "has_edges": true,
+    "landmarks": {
+      "area": "mintal",
+      "activity": "cycling",
+      "landmark_count": 11,
+      "count_ok": true,
+      "max_snap_distance_m": 65.5916100170235,
+      "snap_ok": true,
+      "invalid_snapshot_ids": [],
+      "drifted_ids": [],
+      "pending_snapshot_ids": 11,
+      "flat_pair_present": true,
+      "flat_pair_nodes_valid": true,
+      "ok": true
+    },
+    "route_pairs_connected": {
+      "hilly_demo": true,
+      "flat_test": true
+    },
+    "ok": true
+  }
+}

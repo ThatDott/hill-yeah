@@ -7,7 +7,6 @@ Landmarks are stored in ``data/processed/landmarks.json``. Coordinates are stabl
 import argparse
 import json
 import warnings
-from datetime import date
 
 import config
 from src.geo import haversine_m
@@ -137,17 +136,21 @@ def flat_area_report(G, data=None):
     }
 
 
-def refresh_node_ids(area="mintal", data=None, path=config.LANDMARKS_FILE):
-    """Download OSM networks and refresh the recorded nearest-node IDs.
+def refresh_node_ids(area="mintal", data=None, path=config.LANDMARKS_FILE, refresh=False):
+    """Refresh nearest-node IDs from the cached raw OSM graphs.
 
-    Requires OSM access; does not need the DEM because only coordinates are used.
+    Downloads missing raw graphs on demand; does not need the DEM because only
+    coordinates are used.
     """
     from src import data_loader
 
     data = _data(data)
     graphs = {
-        activity: data_loader.download_network(area, activity)
+        activity: data_loader.ensure_raw_network(area, activity, refresh=refresh)
         for activity in ("running", "cycling")
+    }
+    metadata = {
+        activity: data_loader.load_raw_metadata(area, activity) for activity in graphs
     }
     for lm in landmarks_for(area, data):
         lm["node_ids"] = {
@@ -155,9 +158,12 @@ def refresh_node_ids(area="mintal", data=None, path=config.LANDMARKS_FILE):
             for activity, G in graphs.items()
         }
     data["node_id_source"] = {
-        "method": "nearest_node() on data_loader.download_network output",
+        "method": "nearest_node() on cached raw graphs from data_loader.ensure_raw_network",
         "status": "snapshot",
-        "downloaded_on": date.today().isoformat(),
+        "download_dates": {
+            activity: item["downloaded_on"] for activity, item in metadata.items()
+        },
+        "queries": {activity: item["query"] for activity, item in metadata.items()},
         "node_counts": {activity: G.number_of_nodes() for activity, G in graphs.items()},
         "note": "Runtime resolution still checks for drift against the loaded graph.",
     }
@@ -169,12 +175,17 @@ def refresh_node_ids(area="mintal", data=None, path=config.LANDMARKS_FILE):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--refresh", action="store_true", help="re-download OSM and refresh node IDs")
+    parser.add_argument("--refresh", action="store_true", help="refresh node IDs from cached raw graphs")
+    parser.add_argument(
+        "--refresh-download",
+        action="store_true",
+        help="force fresh OSM downloads before refreshing node IDs",
+    )
     parser.add_argument("--area", default="mintal", help="study area to refresh")
     args = parser.parse_args(argv)
     data = load_landmarks()
     if args.refresh:
-        data = refresh_node_ids(args.area, data)
+        data = refresh_node_ids(args.area, data, refresh=args.refresh_download)
     area = args.area
     print(
         f"{area}: {len(landmarks_for(area, data))} landmarks, "
