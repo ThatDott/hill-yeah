@@ -8,7 +8,8 @@ CMSC 170 final project by Justin Dominic S. Veloso and Errol James B. Minguez.
 - **Expert system:** forward-chaining rules that rate the found route 1.0–5.0
   (Easy / Moderate / Hard / Very Hard) and explain the rating.
 - **Baselines:** shortest-distance route (NetworkX Dijkstra) for route quality;
-  uniform-cost search (our A* with h = 0) for efficiency; distance-only rating for the expert system.
+  NetworkX Dijkstra and our own uniform-cost search on the elevation-aware cost for
+  optimality and efficiency; distance-only rating for the expert system.
 
 ## Setup
 
@@ -100,6 +101,16 @@ The edge cost uses `p = max(grade, 0)`: only uphill edges are penalized, and cos
 below edge length. `w` is how many extra flat metres one metre of climb is worth.
 `config.HILL_WEIGHTS` defines three fixed settings: `distance_only` (0), `low` (1), and
 `high` (5). An edge with a missing or invalid `grade` raises `ValueError`.
+
+## Routing baselines
+
+`src/baseline.py` provides `dijkstra_route` (NetworkX) and `ucs_route` (our own) for any
+edge-cost function, and `shortest_distance_route` for the shortest route by length. Each
+returns a `SearchResult` with `path`, `cost`, `expanded`, and `runtime_s`.
+
+`expanded` counts nodes that were popped and had their outgoing edges relaxed; the target
+and dead ends are not counted. An unreachable target gives `path=None` and `cost=inf`. An
+unknown node, wrong graph type, or invalid edge cost raises `ValueError`.
 
 ## Raw OSM cache
 
@@ -197,7 +208,7 @@ src/preprocessing.py   missing elevations, rise and grade per edge
 src/graph_builder.py   graph contract and helpers
 src/cost_function.py   elevation-aware edge cost            (ours)
 src/astar.py           custom A*                            (ours)
-src/baseline.py        NetworkX Dijkstra baselines
+src/baseline.py        Dijkstra (NetworkX), UCS (ours) and distance-only baselines
 src/route_analyzer.py  route features for the expert system (ours)
 src/knowledge_base.py  difficulty rules and thresholds      (ours)
 src/inference_engine.py forward chaining                    (ours)

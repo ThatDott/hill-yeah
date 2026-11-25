@@ -9,7 +9,8 @@ Contract (tests/test_astar.py relies on it):
       - G is a MultiDiGraph: when there are parallel edges u->v use the cheapest one
       - source == target  -> path [source], cost 0
       - unreachable       -> path None, cost inf
-      - count every node you pop and expand in `expanded` (needed for the efficiency table)
+      - `expanded` counts nodes popped whose outgoing edges were relaxed. Do not count the
+        target or dead ends, so the numbers match src/baseline.py (efficiency table)
 """
 from dataclasses import dataclass
 from typing import Callable, List, Optional
@@ -19,12 +20,12 @@ from typing import Callable, List, Optional
 class SearchResult:
     path: Optional[List]      # list of node ids from source to target, or None
     cost: float               # total cost of the path (inf if none)
-    expanded: int             # number of nodes expanded (popped and processed)
+    expanded: int             # nodes popped and relaxed (not the target or dead ends)
     runtime_s: float = 0.0    # wall-clock time of the search
 
 
 def zero_heuristic(G, node, target) -> float:
-    """h(n) = 0  ->  A* behaves exactly like uniform-cost search (the UCS baseline)."""
+    """h(n) = 0  ->  A* must match uniform-cost search (baseline.ucs_route)."""
     return 0.0
 
 

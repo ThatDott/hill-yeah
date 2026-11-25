@@ -34,7 +34,8 @@ def main():
     print(f"Graph: {area}  nodes={G.number_of_nodes()} edges={G.number_of_edges()}")
     print("Preprocessing:", report)
 
-    path, length = shortest_distance_route(G, start, goal)
+    base = shortest_distance_route(G, start, goal)
+    path, length = base.path, base.cost
     print(f"\n[Baseline] shortest distance {start}->{goal}: {length:.0f} m, "
           f"climb {climb_m(G, path):.0f} m, path={path if len(path) < 15 else str(len(path)) + ' nodes'}")
 
@@ -54,7 +55,7 @@ def main():
         a = astar(G, start, goal, cost_fn, straight_line_heuristic)
         a.runtime_s = time.perf_counter() - t
         u = astar(G, start, goal, cost_fn, zero_heuristic)
-        _, oracle = dijkstra_route(G, start, goal, cost_fn)
+        oracle = dijkstra_route(G, start, goal, cost_fn).cost
         match = abs(a.cost - oracle) < 1e-6
         print(f"{w:>4} {a.cost:>9.1f} {oracle:>9.1f} {str(match):>5} {a.expanded:>6} {u.expanded:>7} "
               f"{path_length_m(G, a.path):>8.0f} {climb_m(G, a.path):>7.0f}")

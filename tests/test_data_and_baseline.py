@@ -19,11 +19,11 @@ def test_grade_is_directed(toy):
 
 
 def test_shortest_distance_baseline(toy):
-    path, length = shortest_distance_route(toy, "S", "G")
-    assert path == ["S", "H1", "H2", "G"]
-    assert 670 < length < 680
+    route = shortest_distance_route(toy, "S", "G")
+    assert route.path == ["S", "H1", "H2", "G"]
+    assert 670 < route.cost < 680
 
 
 def test_baseline_unreachable(toy):
-    path, length = shortest_distance_route(toy, "S", "X")
-    assert path is None and length == float("inf")
+    route = shortest_distance_route(toy, "S", "X")
+    assert route.path is None and route.cost == float("inf")

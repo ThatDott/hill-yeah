@@ -20,7 +20,7 @@ def test_astar_matches_dijkstra_cost(toy, w):
     cost_fn = make_cost_fn(w)
     for s, t in _connected_pairs(toy):
         res = astar(toy, s, t, cost_fn, straight_line_heuristic)
-        _, oracle = dijkstra_route(toy, s, t, cost_fn)
+        oracle = dijkstra_route(toy, s, t, cost_fn).cost
         assert res.cost == pytest.approx(oracle), (s, t, w)
         assert res.path[0] == s and res.path[-1] == t
         for u, v in zip(res.path[:-1], res.path[1:]):
@@ -31,7 +31,7 @@ def test_astar_matches_dijkstra_cost(toy, w):
 def test_heuristic_is_admissible(toy, w):
     cost_fn = make_cost_fn(w)
     for n, t in _connected_pairs(toy):
-        _, true_cost = dijkstra_route(toy, n, t, cost_fn)
+        true_cost = dijkstra_route(toy, n, t, cost_fn).cost
         assert straight_line_heuristic(toy, n, t) <= true_cost + 1e-9
 
 
