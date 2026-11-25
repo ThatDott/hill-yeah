@@ -56,13 +56,30 @@ The processed GraphML (`data/processed/<area>_<activity>.graphml`) is a
 - `elevation_filled`: whether interpolation supplied the elevation (boolean)
 - `elevation_source`: `dem` or `interpolated` (string)
 
-Edge attributes are:
+This is the graph contract after preprocessing. `load_toy_graph()` returns the same
+directed multigraph structure with coordinates and source elevations, but toy edge
+elevation metrics are only available after `prepare_graph()` fills elevations and
+computes rise and grade. Raw OSM graphs are likewise not guaranteed to have those
+prepared metrics.
+
+Every prepared edge has these routing attributes:
 
 - `length`, `distance_m`: horizontal edge length in metres (float)
 - `rise`: directed elevation change `elevation[v] - elevation[u]` in metres (float)
-- `grade_raw`: directed rise/distance ratio (float)
 - `grade`: grade clipped to `config.GRADE_CLIP` (float)
+
+Additional preprocessing fields are:
+
+- `grade_raw`: unclipped directed rise/distance ratio (float)
 - `grade_clipped`: whether the raw grade was clipped (boolean)
+
+OSMnx graphs are `MultiDiGraph`s, so multiple directed edges may connect the same
+nodes. Routing treats those as alternatives and chooses by the active edge-cost
+function; analysis helpers in `src.graph_builder` can return all edge options, select
+the minimum-weight edge for each path hop, or sum the shortest parallel-edge lengths.
+Nearest-node lookup uses the node `y` (latitude) and `x` (longitude) coordinates.
+Optional OSMnx edge `geometry` is preserved as-is during preprocessing; the toy fixture
+does not provide geometry.
 
 The matching `data/processed/<area>_<activity>.json` report stores `schema_version`,
 node/edge counts, fill and removal counts, distance fallbacks, grade anomalies,
