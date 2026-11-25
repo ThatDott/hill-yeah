@@ -98,12 +98,12 @@ def test_invalid_weight_raises(w):
 
 
 def test_dijkstra_at_zero_weight_matches_shortest_distance(toy):
-    path, cost = dijkstra_route(toy, "S", "G", make_cost_fn(0))
-    base_path, base_length = shortest_distance_route(toy, "S", "G")
-    assert path == base_path
-    assert cost == pytest.approx(base_length)
+    route = dijkstra_route(toy, "S", "G", make_cost_fn(0))
+    base = shortest_distance_route(toy, "S", "G")
+    assert route.path == base.path
+    assert route.cost == pytest.approx(base.cost)
 
 
 def test_dijkstra_with_large_weight_avoids_hill(toy):
-    path, _ = dijkstra_route(toy, "S", "G", make_cost_fn(50))
-    assert "H1" not in path
+    route = dijkstra_route(toy, "S", "G", make_cost_fn(50))
+    assert "H1" not in route.path
