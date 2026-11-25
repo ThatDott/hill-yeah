@@ -5,14 +5,22 @@ ROOT = Path(__file__).resolve().parent
 DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 TOY_GRAPH = ROOT / "data" / "toy" / "toy_mintal.json"
+LANDMARKS_FILE = DATA_PROCESSED / "landmarks.json"
 
 RANDOM_SEED = 170  # use everywhere randomness appears (test-case sampling, etc.)
+
+LANDMARK_SNAP_MAX_M = 250
+FLAT_GRADE_LIMIT = 0.02
 
 # Study areas. Start with Mintal only; add the others once routing works end to end.
 # center = (lat, lon); dist = radius in metres around the centre.
 # TODO(both): confirm the centre points on a map before downloading.
 STUDY_AREAS = {
-    "mintal": {"center": (7.0900, 125.5010), "dist": 1500},
+    "mintal": {
+        "center": (7.0900, 125.5010),
+        "dist": 1500,
+        "bbox": (125.487423, 7.076526, 125.514577, 7.103474),
+    },
     # "catalunan_grande": {"center": (..., ...), "dist": 1500},
     # "coastal_road": {"center": (..., ...), "dist": 1500},
 }

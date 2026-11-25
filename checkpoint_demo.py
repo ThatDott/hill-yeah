@@ -13,6 +13,7 @@ from src import data_loader
 from src.preprocessing import prepare_graph
 from src.baseline import shortest_distance_route, dijkstra_route
 from src.graph_builder import path_length_m, path_edges
+from src.landmarks import route_pair
 
 W_VALUES = [0, 2, 5, 10]
 
@@ -29,8 +30,7 @@ def main():
     else:
         G = data_loader.load_processed(area, "running")
         report = "(preprocessed when built)"
-        nodes = sorted(G.nodes)
-        start, goal = nodes[0], nodes[-1]  # TODO: replace with named landmarks
+        start, goal = route_pair("hilly_demo", G, area, "running")
     print(f"Graph: {area}  nodes={G.number_of_nodes()} edges={G.number_of_edges()}")
     print("Preprocessing:", report)
 

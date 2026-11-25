@@ -1,0 +1,119 @@
+{
+  "description": "Fixed Mintal study area and start/destination landmarks for reproducible route tests. Node IDs are a snapshot; landmarks are always re-resolved against the graph that is actually loaded.",
+  "coordinate_source": "OpenStreetMap-derived place listings found by web search on 2026-11-25",
+  "node_id_source": {
+    "method": "nearest_node() on data_loader.download_network('mintal', activity)",
+    "status": "pending",
+    "note": "OSM endpoints were unreachable when this file was created. Run 'python -m src.landmarks --refresh' once OSM access is available to fill node_ids and set status to 'snapshot'."
+  },
+  "study_area": {
+    "mintal": {
+      "center": [7.09, 125.501],
+      "dist_m": 1500,
+      "bbox": [125.487423, 7.076526, 125.514577, 7.103474],
+      "networks": {"running": "walk", "cycling": "bike"}
+    }
+  },
+  "landmarks": [
+    {
+      "id": "mintal_public_market",
+      "name": "Mintal Public Market",
+      "area": "mintal",
+      "lat": 7.09328,
+      "lon": 125.50129,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "mintal_elementary_school",
+      "name": "Mintal Elementary School",
+      "area": "mintal",
+      "lat": 7.09377,
+      "lon": 125.50001,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "nds_nccc_mintal",
+      "name": "NDS NCCC Department Store Mintal",
+      "area": "mintal",
+      "lat": 7.09229,
+      "lon": 125.50068,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "buhangin_community_church",
+      "name": "Buhangin Community Church",
+      "area": "mintal",
+      "lat": 7.09299,
+      "lon": 125.49955,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "gabbys_garden",
+      "name": "Gabby's Garden",
+      "area": "mintal",
+      "lat": 7.09017,
+      "lon": 125.50082,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "barangay_mintal_center",
+      "name": "Barangay Mintal centre",
+      "area": "mintal",
+      "lat": 7.0905,
+      "lon": 125.5019,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "mintal_senior_high_school",
+      "name": "Mintal Comprehensive High School - Senior High School",
+      "area": "mintal",
+      "lat": 7.08692,
+      "lon": 125.502671,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "holy_spirit_hospital",
+      "name": "Holy Spirit Community Hospital",
+      "area": "mintal",
+      "lat": 7.089158,
+      "lon": 125.504817,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "revenue_collection_center",
+      "name": "Revenue Collection Center, Mintal",
+      "area": "mintal",
+      "lat": 7.08651,
+      "lon": 125.50746,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "holy_cross_of_mintal",
+      "name": "Holy Cross of Mintal",
+      "area": "mintal",
+      "lat": 7.088661,
+      "lon": 125.507604,
+      "node_ids": {"running": null, "cycling": null}
+    },
+    {
+      "id": "mintal_national_high_school",
+      "name": "Mintal National High School",
+      "area": "mintal",
+      "lat": 7.08008,
+      "lon": 125.50727,
+      "node_ids": {"running": null, "cycling": null}
+    }
+  ],
+  "pairs": {
+    "hilly_demo": ["mintal_public_market", "mintal_national_high_school"],
+    "flat_test": ["gabbys_garden", "mintal_public_market"]
+  },
+  "flat_area": {
+    "name": "Central Mintal lowland",
+    "center": [7.09173, 125.50106],
+    "bbox": [125.4995, 7.0895, 125.5025, 7.0945],
+    "criterion": "every preprocessed edge with both endpoints inside the bbox has abs(grade) <= 0.02",
+    "verified": false,
+    "note": "Candidate flat section; numeric verification needs the DEM from issue #4."
+  }
+}
