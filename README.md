@@ -94,6 +94,13 @@ edges (`grade_limit: 0.02`) with missing elevation deliberately used at node `N`
 exercise interpolation in preprocessing tests. The fixture requires no downloads or
 OSMnx access.
 
+## Hill-penalty settings
+
+The edge cost uses `p = max(grade, 0)`: only uphill edges are penalized, and cost is never
+below edge length. `w` is how many extra flat metres one metre of climb is worth.
+`config.HILL_WEIGHTS` defines three fixed settings: `distance_only` (0), `low` (1), and
+`high` (5). An edge with a missing or invalid `grade` raises `ValueError`.
+
 ## Raw OSM cache
 
 `python -m src.data_loader mintal running --raw-only` calls
