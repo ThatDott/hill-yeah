@@ -389,9 +389,10 @@ def load_processed(area: str, activity: str, strict: bool = True):
                 f"unsupported processed schema in {report_path}: "
                 f"{report.get('schema_version')!r}"
             )
-    return ox.load_graphml(
+    G = ox.load_graphml(
         path,
         node_dtypes={
+            "elevation": float,
             "elevation_filled": _as_bool,
             "elevation_source": str,
         },
@@ -404,6 +405,12 @@ def load_processed(area: str, activity: str, strict: bool = True):
             "rise": float,
         },
     )
+    if strict:
+        report_area = report.get("area")
+        report_activity = report.get("activity")
+        if report_area == area and report_activity == activity:
+            validate_processed_graph(G, area, activity, strict=True)
+    return G
 
 
 def load_toy_graph(path=config.TOY_GRAPH):
@@ -414,6 +421,10 @@ def load_toy_graph(path=config.TOY_GRAPH):
     """
     with open(path) as f:
         data = json.load(f)
+    if data.get("schema_version") != 1:
+        raise GraphValidationError(
+            f"unsupported toy graph schema in {path}: {data.get('schema_version')!r}"
+        )
     G = nx.MultiDiGraph(name="toy_mintal")
     for n in data["nodes"]:
         G.add_node(n["id"], x=n["x"], y=n["y"], elevation=n["elevation"])

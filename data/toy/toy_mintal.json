@@ -1,5 +1,11 @@
 {
+ "schema_version": 1,
  "description": "Hand-built toy network for unit tests and the Nov 18 checkpoint. Coordinates are near Mintal but the roads are fictional. Edge length = straight-line distance x a detour factor >= 1, so straight-line distance never overestimates.",
+ "flat_section": {
+  "node_ids": ["F1", "F2", "F3"],
+  "grade_limit": 0.02,
+  "description": "Three-node low-gradient section for edge-case routing tests"
+ },
  "nodes": [
   {
    "id": "S",
