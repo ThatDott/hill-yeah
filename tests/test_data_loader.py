@@ -1,3 +1,4 @@
+import json
 import sys
 from datetime import datetime, timezone
 
@@ -61,6 +62,7 @@ def fake_osm(monkeypatch, tmp_path):
     ox = FakeOSMnx(G)
     monkeypatch.setitem(sys.modules, "osmnx", ox)
     monkeypatch.setattr(config, "DATA_RAW", tmp_path / "raw")
+    monkeypatch.setattr(config, "DATA_PROCESSED", tmp_path / "processed")
     monkeypatch.setattr(landmarks, "load_landmarks", fake_landmark_data)
     return ox
 
@@ -122,3 +124,47 @@ def test_cli_raw_only_does_not_require_dem(fake_osm):
     result = data_loader.main(["mintal", "running", "--raw-only"])
     assert result == data_loader.raw_graph_path("mintal", "running")
     assert fake_osm.calls
+
+
+def test_add_elevations_requires_a_dem(tmp_path):
+    with pytest.raises(FileNotFoundError, match="python -m src.dem"):
+        data_loader.add_elevations(nx.MultiDiGraph(), tmp_path / "missing.tif")
+
+
+def test_build_and_save_writes_processed_report(fake_osm, monkeypatch):
+    monkeypatch.setattr(data_loader, "add_elevations", lambda G, dem_path=None: G)
+
+    out = data_loader.main(["mintal", "running"])
+    report_path = data_loader.processed_report_path("mintal", "running")
+
+    assert out == data_loader.processed_graph_path("mintal", "running")
+    assert out.exists()
+    assert report_path.exists()
+    with open(report_path) as f:
+        report = json.load(f)
+    assert report["schema_version"] == config.PROCESSED_CACHE_SCHEMA
+    assert report["validation"]["ok"] is True
+    assert report["raw_network"]["downloaded_on"]
+
+
+def test_load_processed_restores_attribute_types(tmp_path, monkeypatch):
+    import osmnx as ox
+
+    monkeypatch.setattr(config, "DATA_PROCESSED", tmp_path)
+    G, report = prepare_graph(load_toy_graph())
+    G = nx.relabel_nodes(G, {node: i for i, node in enumerate(G.nodes)})
+    report["schema_version"] = config.PROCESSED_CACHE_SCHEMA
+    config.DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+    out = data_loader.processed_graph_path("mintal", "running")
+    ox.save_graphml(G, out)
+    with open(data_loader.processed_report_path("mintal", "running"), "w") as f:
+        json.dump(report, f)
+
+    loaded = data_loader.load_processed("mintal", "running")
+    filled_node = next(n for n, d in loaded.nodes(data=True) if d["elevation_filled"])
+    assert isinstance(loaded.nodes[filled_node]["elevation"], float)
+    assert loaded.nodes[filled_node]["elevation_filled"] is True
+    edge = next(iter(loaded.edges(data=True)))[2]
+    assert isinstance(edge["rise"], float)
+    assert isinstance(edge["grade"], float)
+    assert isinstance(edge["grade_clipped"], bool)

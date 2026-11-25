@@ -224,6 +224,6 @@
     ],
     "criterion": "every preprocessed edge with both endpoints inside the bbox has abs(grade) <= 0.02",
     "verified": false,
-    "note": "Candidate flat section; numeric verification needs the DEM from issue #4."
+    "note": "Candidate flat section; numeric verification requires the processed graph built with the DEM pipeline."
   }
 }

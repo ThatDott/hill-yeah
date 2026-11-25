@@ -7,6 +7,8 @@ DATA_PROCESSED = ROOT / "data" / "processed"
 TOY_GRAPH = ROOT / "data" / "toy" / "toy_mintal.json"
 LANDMARKS_FILE = DATA_PROCESSED / "landmarks.json"
 
+PROCESSED_CACHE_SCHEMA = 1
+
 RANDOM_SEED = 170  # use everywhere randomness appears (test-case sampling, etc.)
 
 LANDMARK_SNAP_MAX_M = 250
@@ -40,9 +42,14 @@ RUNNING_CUSTOM_FILTER = (
 )
 CUSTOM_FILTERS = {"running": RUNNING_CUSTOM_FILTER, "cycling": None}
 
-# Elevation raster (GeoTIFF) covering Davao City. Tile N07E125 covers all three areas.
-# Put the file in data/raw/ (it is git-ignored) and write down its source in the README.
-DEM_PATH = DATA_RAW / "dem_N07E125.tif"
+DEM_TILE = "N07E125"
+DEM_SOURCE_URL = (
+    "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N07/N07E125.hgt.gz"
+)
+DEM_PATH = DATA_RAW / f"dem_{DEM_TILE}.tif"
+DEM_METADATA_PATH = DATA_RAW / f"dem_{DEM_TILE}.json"
+DEM_SAMPLE_CPUS = 1
 
-# Grades beyond this magnitude are treated as DEM noise and clipped (TODO: justify value).
 GRADE_CLIP = 0.30
+GRADE_ANOMALY_LIMIT = 0.45
+MIN_RELIABLE_EDGE_M = 30.0

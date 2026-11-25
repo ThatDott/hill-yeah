@@ -25,6 +25,7 @@ python checkpoint_demo.py                          # toy network, no internet ne
 python -m pytest -q                                # unit tests
 python -m src.data_loader mintal running --raw-only          # cache raw OSM graph (no DEM)
 python -m src.data_loader mintal running --raw-only --refresh # force a fresh OSM download
+python -m src.dem                                  # download and convert the DEM tile
 python -m src.data_loader mintal running           # processed graph (needs DEM file, see below)
 python -m src.landmarks --refresh                  # snap landmark IDs to cached raw graphs
 python -m src.landmarks                            # inspect the landmark snapshot
@@ -37,7 +38,7 @@ python checkpoint_demo.py mintal
 |---|---|---|
 | Raw road network | OpenStreetMap via OSMnx; query and download date in the JSON sidecar | `data/raw/mintal_running_raw.graphml` and `data/raw/mintal_running_raw.json` |
 | Processed road network | Raw graph plus DEM elevations and edge grades | `data/processed/<area>_<activity>.graphml` |
-| Elevation | TODO: SRTM 1 arc-second (or Copernicus GLO-30) tile N07E125, with link and download date | `data/raw/dem_N07E125.tif` (not committed) |
+| Elevation | Mapzen Terrain Tiles / Tilezen Skadi tile N07E125, SRTM-derived 1 arc-second grid; provenance and download date in the JSON sidecar | `data/raw/dem_N07E125.tif` (not committed) |
 | Toy network | hand-built, fictional roads near Mintal | `data/toy/toy_mintal.json` |
 | Landmarks | OSM-derived place listings + nearest-node snapshot | `data/processed/landmarks.json` |
 
@@ -59,14 +60,46 @@ forces a new download. Validation fails on an empty graph or any landmark more
 than `config.LANDMARK_SNAP_MAX_M` from its nearest node, and reports reachability
 of the named route pairs.
 
+## Elevation DEM
+
+`python -m src.dem` downloads
+`https://elevation-tiles-prod.s3.amazonaws.com/skadi/N07/N07E125.hgt.gz` from the
+public Mapzen Terrain Tiles (Tilezen) dataset, verifies the 3601 × 3601 int16 HGT grid,
+and writes `data/raw/dem_N07E125.tif` in EPSG:4326. Use `--force` to re-download. The
+sidecar `data/raw/dem_N07E125.json` records the source URL, UTC download date,
+SHA-256 checksums, bounds, resolution, nodata value, and vertical datum (EGM96). The DEM
+binary is git-ignored.
+
+Skadi is an SRTMGL1-style global DEM compiled from open sources; at Mintal its 1
+arc-second grid is about 30 m per cell. It cannot resolve individual stairs, bridges,
+short paths, or narrow ridges, and short edges (< `config.MIN_RELIABLE_EDGE_M`) produce
+unreliable grades. The 2016 compilation is static, and voids/nodata are handled by the
+fallback below rather than treated as zero elevation.
+
+`python -m src.data_loader mintal running` samples the DEM at every node, fills missing
+elevations from the mean of already-valid neighbours over up to five passes, and removes
+only nodes that cannot be filled. Every remaining node stores `elevation`,
+`elevation_filled`, and `elevation_source`; every edge stores `length` (horizontal
+metres), `distance_m`, `rise`, `grade_raw`, and `grade` (clipped to
+`config.GRADE_CLIP`). The 0.30 cap is a conservative noise guard for 30 m DEM sampling:
+unclipped grades up to 45% are recorded as anomalies in the report, and values beyond
+the cap are clipped so one bad raster cell cannot dominate route cost. The full report,
+including filled/removed nodes, distance fallbacks, clipped edges, anomalies, and
+post-processing route-pair connectivity, is written to
+`data/processed/<area>_<activity>.json` beside the processed graph.
+
+Processed GraphML files are git-ignored and are rebuilt from the cached raw graph plus
+the DEM. `load_processed()` restores numeric/boolean attribute types on load.
+
 ## Study area and landmarks
 
 `config.STUDY_AREAS["mintal"]` fixes the area as a 1500 m radius around
 (7.0900, 125.5010); its `bbox` is the equivalent `(west, south, east, north)` box.
 `data/processed/landmarks.json` records 11 named landmarks (name, lat, lon) and two
 named pairs: `hilly_demo` and `flat_test`. The flat pair
-(`gabbys_garden` → `mintal_public_market`) is a candidate lowland section; the DEM
-from issue #4 is needed to verify its grades numerically.
+(`gabbys_garden` → `mintal_public_market`) is a candidate lowland section whose grades
+can now be checked numerically on the processed graph with
+`src.landmarks.flat_area_report()`.
 
 Each landmark stores `node_ids` per activity (`running` = walk graph, `cycling` =
 bike graph) from one OSM snapshot. Because node IDs can drift when the graph is
