@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "area": "mintal",
+  "activity": "running",
+  "source": "OpenStreetMap via OSMnx",
+  "downloaded_on": "2026-11-25",
+  "query": {
+    "schema_version": 1,
+    "area": "mintal",
+    "activity": "running",
+    "api": "osmnx.graph_from_point",
+    "center": [
+      7.09,
+      125.501
+    ],
+    "dist": 1500,
+    "dist_type": "bbox",
+    "bbox": [
+      125.487423,
+      7.076526,
+      125.514577,
+      7.103474
+    ],
+    "network_type": "walk",
+    "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
+    "simplify": true
+  },
+  "query_description": "api=osmnx.graph_from_point center=[7.09, 125.501] dist=1500m dist_type=bbox bbox=[125.487423, 7.076526, 125.514577, 7.103474] network_type=walk custom_filter='[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]' simplify=True",
+  "study_area": {
+    "center": [
+      7.09,
+      125.501
+    ],
+    "dist": 1500,
+    "bbox": [
+      125.487423,
+      7.076526,
+      125.514577,
+      7.103474
+    ]
+  },
+  "graph_file": "mintal_running_raw.graphml",
+  "node_count": 1363,
+  "edge_count": 3488,
+  "validation": {
+    "area": "mintal",
+    "activity": "running",
+    "nodes": 1363,
+    "edges": 3488,
+    "has_nodes": true,
+    "has_edges": true,
+    "landmarks": {
+      "area": "mintal",
+      "activity": "running",
+      "landmark_count": 11,
+      "count_ok": true,
+      "max_snap_distance_m": 65.5916100170235,
+      "snap_ok": true,
+      "invalid_snapshot_ids": [],
+      "drifted_ids": [],
+      "pending_snapshot_ids": 11,
+      "flat_pair_present": true,
+      "flat_pair_nodes_valid": true,
+      "ok": true
+    },
+    "route_pairs_connected": {
+      "hilly_demo": true,
+      "flat_test": true
+    },
+    "ok": true
+  }
+}

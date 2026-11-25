@@ -2,16 +2,79 @@
   "description": "Fixed Mintal study area and start/destination landmarks for reproducible route tests. Node IDs are a snapshot; landmarks are always re-resolved against the graph that is actually loaded.",
   "coordinate_source": "OpenStreetMap-derived place listings found by web search on 2026-11-25",
   "node_id_source": {
-    "method": "nearest_node() on data_loader.download_network('mintal', activity)",
-    "status": "pending",
-    "note": "OSM endpoints were unreachable when this file was created. Run 'python -m src.landmarks --refresh' once OSM access is available to fill node_ids and set status to 'snapshot'."
+    "method": "nearest_node() on cached raw graphs from data_loader.ensure_raw_network",
+    "status": "snapshot",
+    "download_dates": {
+      "running": "2026-11-25",
+      "cycling": "2026-11-25"
+    },
+    "queries": {
+      "running": {
+        "schema_version": 1,
+        "area": "mintal",
+        "activity": "running",
+        "api": "osmnx.graph_from_point",
+        "center": [
+          7.09,
+          125.501
+        ],
+        "dist": 1500,
+        "dist_type": "bbox",
+        "bbox": [
+          125.487423,
+          7.076526,
+          125.514577,
+          7.103474
+        ],
+        "network_type": "walk",
+        "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
+        "simplify": true
+      },
+      "cycling": {
+        "schema_version": 1,
+        "area": "mintal",
+        "activity": "cycling",
+        "api": "osmnx.graph_from_point",
+        "center": [
+          7.09,
+          125.501
+        ],
+        "dist": 1500,
+        "dist_type": "bbox",
+        "bbox": [
+          125.487423,
+          7.076526,
+          125.514577,
+          7.103474
+        ],
+        "network_type": "bike",
+        "custom_filter": null,
+        "simplify": true
+      }
+    },
+    "node_counts": {
+      "running": 1363,
+      "cycling": 1181
+    },
+    "note": "Runtime resolution still checks for drift against the loaded graph."
   },
   "study_area": {
     "mintal": {
-      "center": [7.09, 125.501],
+      "center": [
+        7.09,
+        125.501
+      ],
       "dist_m": 1500,
-      "bbox": [125.487423, 7.076526, 125.514577, 7.103474],
-      "networks": {"running": "walk", "cycling": "bike"}
+      "bbox": [
+        125.487423,
+        7.076526,
+        125.514577,
+        7.103474
+      ],
+      "networks": {
+        "running": "walk",
+        "cycling": "bike"
+      }
     }
   },
   "landmarks": [
@@ -21,7 +84,10 @@
       "area": "mintal",
       "lat": 7.09328,
       "lon": 125.50129,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 13286843064,
+        "cycling": 12749356190
+      }
     },
     {
       "id": "mintal_elementary_school",
@@ -29,7 +95,10 @@
       "area": "mintal",
       "lat": 7.09377,
       "lon": 125.50001,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 8634403215,
+        "cycling": 9898351556
+      }
     },
     {
       "id": "nds_nccc_mintal",
@@ -37,7 +106,10 @@
       "area": "mintal",
       "lat": 7.09229,
       "lon": 125.50068,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 1764766738,
+        "cycling": 1764766738
+      }
     },
     {
       "id": "buhangin_community_church",
@@ -45,7 +117,10 @@
       "area": "mintal",
       "lat": 7.09299,
       "lon": 125.49955,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 13286843027,
+        "cycling": 13286843027
+      }
     },
     {
       "id": "gabbys_garden",
@@ -53,7 +128,10 @@
       "area": "mintal",
       "lat": 7.09017,
       "lon": 125.50082,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 1960099006,
+        "cycling": 1960099006
+      }
     },
     {
       "id": "barangay_mintal_center",
@@ -61,7 +139,10 @@
       "area": "mintal",
       "lat": 7.0905,
       "lon": 125.5019,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 1960099018,
+        "cycling": 1960099018
+      }
     },
     {
       "id": "mintal_senior_high_school",
@@ -69,7 +150,10 @@
       "area": "mintal",
       "lat": 7.08692,
       "lon": 125.502671,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 8313796962,
+        "cycling": 8313796962
+      }
     },
     {
       "id": "holy_spirit_hospital",
@@ -77,7 +161,10 @@
       "area": "mintal",
       "lat": 7.089158,
       "lon": 125.504817,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 9520955315,
+        "cycling": 9520955315
+      }
     },
     {
       "id": "revenue_collection_center",
@@ -85,7 +172,10 @@
       "area": "mintal",
       "lat": 7.08651,
       "lon": 125.50746,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 10765441965,
+        "cycling": 10765441965
+      }
     },
     {
       "id": "holy_cross_of_mintal",
@@ -93,7 +183,10 @@
       "area": "mintal",
       "lat": 7.088661,
       "lon": 125.507604,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 12560458323,
+        "cycling": 12560458323
+      }
     },
     {
       "id": "mintal_national_high_school",
@@ -101,17 +194,34 @@
       "area": "mintal",
       "lat": 7.08008,
       "lon": 125.50727,
-      "node_ids": {"running": null, "cycling": null}
+      "node_ids": {
+        "running": 8943080048,
+        "cycling": 8943080048
+      }
     }
   ],
   "pairs": {
-    "hilly_demo": ["mintal_public_market", "mintal_national_high_school"],
-    "flat_test": ["gabbys_garden", "mintal_public_market"]
+    "hilly_demo": [
+      "mintal_public_market",
+      "mintal_national_high_school"
+    ],
+    "flat_test": [
+      "gabbys_garden",
+      "mintal_public_market"
+    ]
   },
   "flat_area": {
     "name": "Central Mintal lowland",
-    "center": [7.09173, 125.50106],
-    "bbox": [125.4995, 7.0895, 125.5025, 7.0945],
+    "center": [
+      7.09173,
+      125.50106
+    ],
+    "bbox": [
+      125.4995,
+      7.0895,
+      125.5025,
+      7.0945
+    ],
     "criterion": "every preprocessed edge with both endpoints inside the bbox has abs(grade) <= 0.02",
     "verified": false,
     "note": "Candidate flat section; numeric verification needs the DEM from issue #4."
