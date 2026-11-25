@@ -41,7 +41,7 @@ def main():
     try:
         from src.cost_function import make_cost_fn
         from src.astar import astar, zero_heuristic, straight_line_heuristic
-        make_cost_fn(1.0)
+        astar(G, start, goal, make_cost_fn(1.0), straight_line_heuristic)
     except NotImplementedError as e:
         print(f"\n[A*] not implemented yet: {e}")
         return

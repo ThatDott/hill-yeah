@@ -53,3 +53,6 @@ DEM_SAMPLE_CPUS = 1
 GRADE_CLIP = 0.30
 GRADE_ANOMALY_LIMIT = 0.45
 MIN_RELIABLE_EDGE_M = 30.0
+
+# Fixed hill-penalty settings: w in C = length * (1 + w * p). See src/cost_function.py.
+HILL_WEIGHTS = {"distance_only": 0.0, "low": 1.0, "high": 5.0}
