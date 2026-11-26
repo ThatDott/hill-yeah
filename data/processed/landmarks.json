@@ -5,8 +5,7 @@
     "method": "nearest_node() on cached raw graphs from data_loader.ensure_raw_network",
     "status": "snapshot",
     "download_dates": {
-      "running": "2026-11-25",
-      "cycling": "2026-11-25"
+      "running": "2026-11-25"
     },
     "queries": {
       "running": {
@@ -29,32 +28,10 @@
         "network_type": "walk",
         "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
         "simplify": true
-      },
-      "cycling": {
-        "schema_version": 1,
-        "area": "mintal",
-        "activity": "cycling",
-        "api": "osmnx.graph_from_point",
-        "center": [
-          7.09,
-          125.501
-        ],
-        "dist": 1500,
-        "dist_type": "bbox",
-        "bbox": [
-          125.487423,
-          7.076526,
-          125.514577,
-          7.103474
-        ],
-        "network_type": "bike",
-        "custom_filter": null,
-        "simplify": true
       }
     },
     "node_counts": {
-      "running": 1363,
-      "cycling": 1181
+      "running": 1363
     },
     "note": "Runtime resolution still checks for drift against the loaded graph."
   },
@@ -72,8 +49,7 @@
         7.103474
       ],
       "networks": {
-        "running": "walk",
-        "cycling": "bike"
+        "running": "walk"
       }
     }
   },
@@ -85,8 +61,7 @@
       "lat": 7.09328,
       "lon": 125.50129,
       "node_ids": {
-        "running": 13286843064,
-        "cycling": 12749356190
+        "running": 13286843064
       }
     },
     {
@@ -96,8 +71,7 @@
       "lat": 7.09377,
       "lon": 125.50001,
       "node_ids": {
-        "running": 8634403215,
-        "cycling": 9898351556
+        "running": 8634403215
       }
     },
     {
@@ -107,8 +81,7 @@
       "lat": 7.09229,
       "lon": 125.50068,
       "node_ids": {
-        "running": 1764766738,
-        "cycling": 1764766738
+        "running": 1764766738
       }
     },
     {
@@ -118,8 +91,7 @@
       "lat": 7.09299,
       "lon": 125.49955,
       "node_ids": {
-        "running": 13286843027,
-        "cycling": 13286843027
+        "running": 13286843027
       }
     },
     {
@@ -129,8 +101,7 @@
       "lat": 7.09017,
       "lon": 125.50082,
       "node_ids": {
-        "running": 1960099006,
-        "cycling": 1960099006
+        "running": 1960099006
       }
     },
     {
@@ -140,8 +111,7 @@
       "lat": 7.0905,
       "lon": 125.5019,
       "node_ids": {
-        "running": 1960099018,
-        "cycling": 1960099018
+        "running": 1960099018
       }
     },
     {
@@ -151,8 +121,7 @@
       "lat": 7.08692,
       "lon": 125.502671,
       "node_ids": {
-        "running": 8313796962,
-        "cycling": 8313796962
+        "running": 8313796962
       }
     },
     {
@@ -162,8 +131,7 @@
       "lat": 7.089158,
       "lon": 125.504817,
       "node_ids": {
-        "running": 9520955315,
-        "cycling": 9520955315
+        "running": 9520955315
       }
     },
     {
@@ -173,8 +141,7 @@
       "lat": 7.08651,
       "lon": 125.50746,
       "node_ids": {
-        "running": 10765441965,
-        "cycling": 10765441965
+        "running": 10765441965
       }
     },
     {
@@ -184,8 +151,7 @@
       "lat": 7.088661,
       "lon": 125.507604,
       "node_ids": {
-        "running": 12560458323,
-        "cycling": 12560458323
+        "running": 12560458323
       }
     },
     {
@@ -195,8 +161,7 @@
       "lat": 7.08008,
       "lon": 125.50727,
       "node_ids": {
-        "running": 8943080048,
-        "cycling": 8943080048
+        "running": 8943080048
       }
     }
   ],

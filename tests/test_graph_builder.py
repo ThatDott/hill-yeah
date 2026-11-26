@@ -3,6 +3,8 @@ import math
 import networkx as nx
 import pytest
 
+import config
+
 from src import data_loader
 from src.graph_builder import edge_options, nearest_node, path_edges, path_length_m
 from src.preprocessing import prepare_graph
@@ -64,7 +66,7 @@ def _assert_prepared_graph_contract(graph):
 def test_prepared_toy_and_processed_graphs_share_contract(toy):
     _assert_prepared_graph_contract(toy)
 
-    for activity in ("running", "cycling"):
+    for activity in config.NETWORK_TYPE:
         _assert_prepared_graph_contract(data_loader.load_processed("mintal", activity))
 
 

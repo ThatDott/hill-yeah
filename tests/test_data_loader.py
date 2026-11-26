@@ -48,7 +48,7 @@ def fake_landmark_data():
                 "area": "mintal",
                 "lat": lat,
                 "lon": lon,
-                "node_ids": {"running": node, "cycling": node},
+                "node_ids": {"running": node},
             }
             for i, (node, lat, lon) in enumerate(points)
         ],
@@ -165,7 +165,7 @@ def test_persisted_processed_and_toy_datasets_load_offline():
     assert flat_grades
     assert max(flat_grades) <= limit
 
-    for activity in ("running", "cycling"):
+    for activity in config.NETWORK_TYPE:
         loaded = data_loader.load_processed("mintal", activity)
         assert loaded.number_of_nodes() > 0
         assert loaded.number_of_edges() > 0

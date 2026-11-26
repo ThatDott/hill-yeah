@@ -1,4 +1,4 @@
-"""Difficulty rules for running and cycling.                               [Member 2 - YOUR DESIGN]
+"""Difficulty rules for running.                                          [Member 2 - YOUR DESIGN]
 
 Suggested representation (change it if you prefer - keep it explainable):
   each rule has an id, the activity it applies to, a condition over working-memory facts,
@@ -18,7 +18,7 @@ from typing import Callable, Dict
 @dataclass
 class Rule:
     id: str
-    activity: str                                  # "running", "cycling" or "any"
+    activity: str                                  # "running" or "any"
     condition: Callable[[Dict], bool]              # facts -> bool
     asserts: Dict = field(default_factory=dict)    # new facts added when the rule fires
     contribution: float = 0.0                      # score points added when it fires
@@ -26,12 +26,11 @@ class Rule:
     explanation: str = ""
 
 
-# TODO(member 2): thresholds from literature + local runner/cyclist input. Freeze them
+# TODO(member 2): thresholds from literature + local runner input. Freeze them
 # BEFORE collecting the human ratings you evaluate against (otherwise you are tuning on
 # your test set).
 THRESHOLDS = {
     "running": {},
-    "cycling": {},
 }
 
 RULES = [
