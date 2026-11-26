@@ -1,9 +1,20 @@
-"""Score (1.0-5.0), category and explanation from fired rules.            [Member 2 - YOUR CODE]
+"""Score (1.0-5.0), category and explanation from fired rules.
 
 Categories (from the proposal): 1.0-1.9 Easy, 2.0-2.9 Moderate, 3.0-3.9 Hard, 4.0-5.0 Very Hard
+Scores are truncated to one decimal before categorizing, matching those ranges: 1.96 is
+shown as 1.9 and rated Easy. Truncating (not rounding) never lifts a score over a boundary.
 """
+import math
 from dataclasses import dataclass, field
 from typing import List
+
+from src.inference_engine import forward_chain
+from src.knowledge_base import BASE_SCORE, GROUP_CAPS, rules_for
+
+MIN_SCORE, MAX_SCORE = 1.0, 5.0
+
+# (lower bound, category), checked from the top down.
+CATEGORY_BOUNDS = [(4.0, "Very Hard"), (3.0, "Hard"), (2.0, "Moderate"), (MIN_SCORE, "Easy")]
 
 
 @dataclass
@@ -15,19 +26,58 @@ class DifficultyResult:
 
 
 def categorize(score: float) -> str:
-    """TODO(member 2): map a score to its category (watch the boundaries, e.g. 1.95)."""
-    raise NotImplementedError
+    """Map a score in [1.0, 5.0] to its category. Raises ValueError outside that range."""
+    if not MIN_SCORE <= score <= MAX_SCORE:
+        raise ValueError(f"score must be within {MIN_SCORE}-{MAX_SCORE}, got {score!r}")
+    return next(name for bound, name in CATEGORY_BOUNDS if score >= bound)
+
+
+def finalize_score(raw: float) -> float:
+    """Clamp to the scale and truncate to one decimal."""
+    clamped = min(max(raw, MIN_SCORE), MAX_SCORE)
+    # The tiny epsilon keeps float error (e.g. 2.2999999) from dropping a whole tenth.
+    return math.floor(clamped * 10 + 1e-9) / 10
+
+
+def describe_features(features) -> str:
+    """One-line summary of a route's features, used at the top of every explanation."""
+    return (f"{features.distance_km:.2f} km, {features.elevation_gain_m:.0f} m gain, "
+            f"max sustained grade {features.max_sustained_grade:.1%}, "
+            f"{features.steep_share:.0%} steep")
 
 
 def score_route(features, fired_rules) -> DifficultyResult:
-    """TODO(member 2): base score + contributions (capped per group), clamp to [1, 5],
-    categorize, and build the explanation from the fired rules in order."""
-    raise NotImplementedError
+    """Base score plus each fired rule's contribution, capped per factor group."""
+    used = {}  # points already counted per group
+    total = BASE_SCORE
+    lines = []
+
+    for rule in fired_rules:
+        # Only add what is left under the group's cap, so one factor is not counted twice.
+        cap = GROUP_CAPS.get(rule.group, float("inf"))
+        points = max(min(rule.contribution, cap - used.get(rule.group, 0.0)), 0.0)
+        used[rule.group] = used.get(rule.group, 0.0) + points
+        total += points
+
+        line = f"- {rule.id}: {rule.explanation} (+{points:g})"
+        if points < rule.contribution:
+            line += f" [capped: {rule.group} limit {cap:g}]"
+        lines.append(line)
+
+    score = finalize_score(total)
+    category = categorize(score)
+    header = f"{category} ({score:.1f}/5) - {describe_features(features)}."
+    body = lines or [f"- No difficulty rules fired; base score {BASE_SCORE:g}."]
+
+    return DifficultyResult(
+        score=score,
+        category=category,
+        fired_rule_ids=[r.id for r in fired_rules],
+        explanation="\n".join([header, *body]),
+    )
 
 
-def distance_only_rating(features) -> DifficultyResult:
-    """The expert system's BASELINE: rate by distance alone (no elevation knowledge).
-
-    TODO(member 2): define it now so it is fixed before evaluation.
-    """
-    raise NotImplementedError
+def rate(features) -> DifficultyResult:
+    """Full expert-system rating: forward-chain the KB over the features, then score."""
+    _, fired = forward_chain(features.as_facts(), rules_for(features.activity))
+    return score_route(features, fired)

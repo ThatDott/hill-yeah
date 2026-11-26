@@ -1,10 +1,12 @@
-"""Engine tests use throwaway rules so Member 2 can test the engine before the real KB exists.
-Red until src/inference_engine.py and src/difficulty_scorer.py are implemented."""
+"""Inference engine, knowledge base and scorer.
+
+Engine tests use throwaway rules, so they do not depend on the real knowledge base."""
 import pytest
 
-from src.difficulty_scorer import categorize
+from src.difficulty_scorer import categorize, finalize_score, rate, score_route
 from src.inference_engine import forward_chain
-from src.knowledge_base import Rule
+from src.knowledge_base import BASE_SCORE, RULES, Rule, rules_for
+from src.route_analyzer import RouteFeatures
 
 DUMMY_RULES = [
     Rule("T1", "any", lambda f: f["elevation_gain_m"] > 100, {"climbing": "high"}, 1.0, "climb"),
@@ -14,6 +16,16 @@ DUMMY_RULES = [
          {"endurance": "high"}, 0.5, "endurance"),
 ]
 
+
+def route(km=1.0, gain=0.0, grade=0.0, share=0.0):
+    return RouteFeatures("running", km, gain, grade, share)
+
+
+def fired_ids(features):
+    return [r.id for r in forward_chain(features.as_facts(), rules_for("running"))[1]]
+
+
+# --- inference engine -------------------------------------------------------------
 
 def test_chaining_reaches_fixed_point():
     facts, fired = forward_chain({"elevation_gain_m": 300, "distance_km": 12}, DUMMY_RULES)
@@ -27,7 +39,100 @@ def test_missing_fact_does_not_crash():
     assert "endurance" not in facts
 
 
+def test_chained_rule_listed_first_still_fires_after_its_premises():
+    reordered = [DUMMY_RULES[2], DUMMY_RULES[0], DUMMY_RULES[1]]
+    _, fired = forward_chain({"elevation_gain_m": 300, "distance_km": 12}, reordered)
+    assert [r.id for r in fired] == ["T1", "T2", "T3"]
+
+
+def test_engine_does_not_modify_input_facts():
+    facts = {"elevation_gain_m": 300, "distance_km": 12}
+    forward_chain(facts, DUMMY_RULES)
+    assert facts == {"elevation_gain_m": 300, "distance_km": 12}
+
+
+def test_engine_is_deterministic():
+    facts = {"elevation_gain_m": 300, "distance_km": 12}
+    runs = [[r.id for r in forward_chain(facts, DUMMY_RULES)[1]] for _ in range(5)]
+    assert all(run == runs[0] for run in runs)
+
+
+# --- knowledge base ---------------------------------------------------------------
+
+def test_rule_ids_are_unique():
+    ids = [r.id for r in RULES]
+    assert len(ids) == len(set(ids))
+
+
+@pytest.mark.parametrize("km,expected", [(2.9, []), (3.0, ["R1a"]), (6.0, ["R1b"]),
+                                         (10.0, ["R1c"]), (42.0, ["R1c"])])
+def test_distance_tiers_are_exclusive(km, expected):
+    assert fired_ids(route(km=km)) == expected
+
+
+def test_easy_flat_route_fires_nothing():
+    assert fired_ids(route(km=1.0, gain=5, grade=0.01, share=0.0)) == []
+
+
+def test_severe_climb_chains_r5():
+    ids = fired_ids(route(km=2.0, gain=120, grade=0.10, share=0.30))
+    assert ids == ["R2b", "R3b", "R4b", "R5"]
+
+
+def test_long_hilly_route_chains_r6():
+    ids = fired_ids(route(km=8.0, gain=50, grade=0.03, share=0.0))
+    assert ids == ["R1b", "R2a", "R6"]
+
+
+# --- scorer -----------------------------------------------------------------------
+
 @pytest.mark.parametrize("score,cat", [(1.0, "Easy"), (1.9, "Easy"), (2.0, "Moderate"),
                                        (3.5, "Hard"), (4.0, "Very Hard"), (5.0, "Very Hard")])
 def test_categories(score, cat):
     assert categorize(score) == cat
+
+
+@pytest.mark.parametrize("bad", [0.9, 5.1])
+def test_categorize_rejects_out_of_range(bad):
+    with pytest.raises(ValueError):
+        categorize(bad)
+
+
+@pytest.mark.parametrize("raw,final", [(1.96, 1.9), (2.3, 2.3), (0.0, 1.0), (7.5, 5.0)])
+def test_finalize_truncates_and_clamps(raw, final):
+    assert finalize_score(raw) == final
+
+
+def test_no_rules_gives_base_score():
+    result = score_route(route(), [])
+    assert (result.score, result.category) == (BASE_SCORE, "Easy")
+    assert "No difficulty rules fired" in result.explanation
+
+
+def test_climbing_group_is_capped():
+    # Raw climbing points: 1.0 + 1.0 + 0.5 + 0.5 = 3.0, capped to 2.0.
+    result = rate(route(km=2.0, gain=120, grade=0.10, share=0.30))
+    assert result.score == 3.0
+    assert result.category == "Hard"
+    assert "capped" in result.explanation
+
+
+def test_hardest_possible_route_scores_exactly_five():
+    result = rate(route(km=20.0, gain=500, grade=0.15, share=0.6))
+    assert (result.score, result.category) == (5.0, "Very Hard")
+
+
+@pytest.mark.parametrize("features,score,category", [
+    (route(km=1.0, gain=9), 1.0, "Easy"),                          # typical Mintal route
+    (route(km=4.0, gain=40, grade=0.05), 2.5, "Moderate"),         # R1a + R2a + R3a
+    (route(km=8.0, gain=50, grade=0.03), 3.0, "Hard"),             # R1b + R2a + R6
+])
+def test_sample_routes(features, score, category):
+    result = rate(features)
+    assert (result.score, result.category) == (score, category)
+
+
+def test_explanation_references_every_fired_rule():
+    result = rate(route(km=8.0, gain=50, grade=0.03))
+    for rule_id in result.fired_rule_ids:
+        assert f"{rule_id}:" in result.explanation

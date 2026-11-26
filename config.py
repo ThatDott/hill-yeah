@@ -57,3 +57,7 @@ MIN_RELIABLE_EDGE_M = 30.0
 
 # Fixed hill-penalty settings: w in C = length * (1 + w * p). See src/cost_function.py.
 HILL_WEIGHTS = {"distance_only": 0.0, "low": 1.0, "high": 5.0}
+
+# Route feature definitions (src/route_analyzer.py). Rationale: docs/KNOWLEDGE_BASE.md.
+SUSTAIN_WINDOW_M = 200.0  # window for "max sustained grade"; spans several 30 m DEM cells
+STEEP_GRADE = 0.08        # an edge at or above this grade counts as steep
