@@ -26,7 +26,7 @@ def toy_data():
                 "area": "toy",
                 "lat": lat,
                 "lon": lon,
-                "node_ids": {"running": node, "cycling": None},
+                "node_ids": {"running": node},
             }
             for i, (node, lat, lon) in enumerate(nodes)
         ],
@@ -49,7 +49,7 @@ def test_landmark_file_schema():
     west, south, east, north = data["study_area"]["mintal"]["bbox"]
     for item in items:
         assert {"id", "name", "area", "lat", "lon", "node_ids"} <= item.keys()
-        assert set(item["node_ids"]) == {"running", "cycling"}
+        assert set(item["node_ids"]) == set(config.NETWORK_TYPE)
         assert west <= item["lon"] <= east
         assert south <= item["lat"] <= north
     assert len(data["pairs"]["flat_test"]) == 2

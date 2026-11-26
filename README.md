@@ -1,6 +1,6 @@
 # Hill Yeah!
 
-An elevation-aware route planner for runners and cyclists in Davao City.
+An elevation-aware route planner for runners in Davao City.
 CMSC 170 final project by Justin Dominic S. Veloso and Errol James B. Minguez.
 
 - **Search (core technique):** custom A* over an OpenStreetMap road graph, with edge cost
@@ -31,7 +31,12 @@ python -m src.data_loader mintal running           # processed graph (needs DEM 
 python -m src.landmarks --refresh                  # snap landmark IDs to cached raw graphs
 python -m src.landmarks                            # inspect the landmark snapshot
 python checkpoint_demo.py mintal
+python -m src.evaluation optimality                # A* vs UCS vs Dijkstra, all penalties
 ```
+
+The optimality validation writes `results/optimality_validation.csv` and
+`results/optimality_summary.json`; see [docs/VALIDATION.md](docs/VALIDATION.md) for the
+method and results.
 
 ## Data
 
@@ -120,7 +125,7 @@ unknown node, wrong graph type, or invalid edge cost raises `ValueError`.
 highway filter from `config.CUSTOM_FILTERS` (footpaths, paths, pedestrian and
 residential roads, local connectors, and major roads with walkable ways). The
 equivalent boundary is `(125.487423, 7.076526, 125.514577, 7.103474)`.
-Cycling uses `network_type="bike"` with no custom filter.
+Running is the only supported activity.
 
 The GraphML file is the raw cache; the JSON sidecar records the exact query,
 UTC download date, study-area boundary, node/edge counts, and validation report.
@@ -171,8 +176,7 @@ named pairs: `hilly_demo` and `flat_test`. The flat pair
 can now be checked numerically on the processed graph with
 `src.landmarks.flat_area_report()`.
 
-Each landmark stores `node_ids` per activity (`running` = walk graph, `cycling` =
-bike graph) from one OSM snapshot. Because node IDs can drift when the graph is
+Each landmark stores `node_ids` for the `running` (walk) graph from one OSM snapshot. Because node IDs can drift when the graph is
 re-downloaded, `src.landmarks` resolves coordinates with
 `graph_builder.nearest_node()` against the graph actually loaded, warns when the
 result differs from the snapshot, and can validate the whole set:

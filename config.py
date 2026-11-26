@@ -6,6 +6,7 @@ DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 TOY_GRAPH = ROOT / "data" / "toy" / "toy_mintal.json"
 LANDMARKS_FILE = DATA_PROCESSED / "landmarks.json"
+RESULTS_DIR = ROOT / "results"
 
 PROCESSED_CACHE_SCHEMA = 1
 
@@ -31,16 +32,16 @@ STUDY_AREAS = {
     # "coastal_road": {"center": (..., ...), "dist": 1500},
 }
 
-# One OSM network per activity: runners can use footpaths and either direction
-# of one-way streets; cyclists should respect one-way restrictions.
-NETWORK_TYPE = {"running": "walk", "cycling": "bike"}
+# One OSM network per activity. Only running is supported: runners can use footpaths
+# and either direction of one-way streets.
+NETWORK_TYPE = {"running": "walk"}
 
 RUNNING_CUSTOM_FILTER = (
     '["highway"~"^(footway|path|pedestrian|steps|residential|living_street|'
     'unclassified|service|road|track|cycleway|tertiary|tertiary_link|'
     'secondary|secondary_link|primary|primary_link)$"]'
 )
-CUSTOM_FILTERS = {"running": RUNNING_CUSTOM_FILTER, "cycling": None}
+CUSTOM_FILTERS = {"running": RUNNING_CUSTOM_FILTER}
 
 DEM_TILE = "N07E125"
 DEM_SOURCE_URL = (

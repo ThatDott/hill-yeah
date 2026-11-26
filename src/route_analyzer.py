@@ -9,7 +9,7 @@ from dataclasses import dataclass, asdict
 
 @dataclass
 class RouteFeatures:
-    activity: str               # "running" or "cycling"
+    activity: str               # "running"
     distance_km: float
     elevation_gain_m: float     # sum of positive rises along the route
     max_sustained_grade: float  # steepest average grade over any window of SUSTAIN_WINDOW_M
@@ -22,7 +22,7 @@ class RouteFeatures:
 
 # TODO(both): pick and justify these two definitions (cite sources in the report).
 SUSTAIN_WINDOW_M = None  # e.g. a few hundred metres; must be longer than DEM noise scale
-STEEP_GRADE = None       # e.g. a grade where most recreational runners/cyclists slow markedly
+STEEP_GRADE = None       # e.g. a grade where most recreational runners slow markedly
 
 
 def analyze_route(G, path, activity: str, cost_fn=None) -> RouteFeatures:

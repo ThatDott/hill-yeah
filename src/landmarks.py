@@ -147,7 +147,7 @@ def refresh_node_ids(area="mintal", data=None, path=config.LANDMARKS_FILE, refre
     data = _data(data)
     graphs = {
         activity: data_loader.ensure_raw_network(area, activity, refresh=refresh)
-        for activity in ("running", "cycling")
+        for activity in config.NETWORK_TYPE
     }
     metadata = {
         activity: data_loader.load_raw_metadata(area, activity) for activity in graphs
