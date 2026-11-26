@@ -19,11 +19,11 @@ def _matches(rule, facts: dict) -> bool:
         return False
 
 
-def forward_chain(facts: dict, rules: list):
+def forward_chain(facts: dict, rules: list, trace: list = None):
     """Run rules to a fixed point. Returns (final facts, fired rules in firing order).
 
     The input facts dict is not modified. Firing order is deterministic: by cycle, then by
-    position in `rules`.
+    position in `rules`. If `trace` is a list, one list of fired rules is appended per cycle.
     """
     facts = dict(facts)
     fired = []
@@ -34,6 +34,8 @@ def forward_chain(facts: dict, rules: list):
         matched = [rule for rule in pending if _matches(rule, facts)]
         if not matched:
             return facts, fired
+        if trace is not None:
+            trace.append(matched)
 
         # Act phase: assert new facts; rules that fire now may enable others next cycle.
         for rule in matched:

@@ -45,6 +45,12 @@ def test_chained_rule_listed_first_still_fires_after_its_premises():
     assert [r.id for r in fired] == ["T1", "T2", "T3"]
 
 
+def test_trace_records_rules_fired_per_cycle():
+    trace = []
+    forward_chain({"elevation_gain_m": 300, "distance_km": 12}, DUMMY_RULES, trace)
+    assert [[r.id for r in cycle] for cycle in trace] == [["T1", "T2"], ["T3"]]
+
+
 def test_engine_does_not_modify_input_facts():
     facts = {"elevation_gain_m": 300, "distance_km": 12}
     forward_chain(facts, DUMMY_RULES)
