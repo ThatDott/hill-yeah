@@ -31,6 +31,8 @@ python -m src.data_loader mintal running           # processed graph (needs DEM 
 python -m src.landmarks --refresh                  # snap landmark IDs to cached raw graphs
 python -m src.landmarks                            # inspect the landmark snapshot
 python checkpoint_demo.py mintal
+python phase3_demo.py                              # expert-system ratings (toy network)
+python phase3_demo.py mintal                       # same, on the processed Mintal graph
 python -m src.evaluation optimality                # A* vs UCS vs Dijkstra, all penalties
 ```
 
