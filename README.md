@@ -22,6 +22,8 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
+python app.py                                      # CLI route planner (toy network)
+python app.py --area mintal                        # CLI on the processed Mintal graph
 python checkpoint_demo.py                          # toy network, no internet needed
 python -m pytest -q                                # unit tests
 python -m src.data_loader mintal running --raw-only          # cache raw OSM graph (no DEM)
@@ -207,7 +209,7 @@ TODO (after Nov 18): `python -m src.evaluation`, with the fixed seed in `config.
 config.py              settings (study areas, bbox, seed, DEM path)
 data/processed/landmarks.json  study area, landmarks, node-ID snapshot, test pairs
 checkpoint_demo.py     progress demo: baseline + A* on a small case
-app.py                 user interface (built last)
+app.py                 command-line app: pick landmarks + hill setting, get a rated route
 src/geo.py             haversine distance
 src/data_loader.py     raw OSM cache, DEM elevations, toy graph loader
 src/preprocessing.py   missing elevations, rise and grade per edge
