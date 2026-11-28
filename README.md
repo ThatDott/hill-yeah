@@ -219,7 +219,7 @@ src/route_analyzer.py  route features for the expert system (ours)
 src/knowledge_base.py  difficulty rules and thresholds      (ours)
 src/inference_engine.py forward chaining                    (ours)
 src/difficulty_scorer.py score, category, explanation       (ours)
-src/route_service.py   integration
+src/route_service.py   one-call service: landmarks -> both routes -> features -> ratings
 src/landmarks.py       landmark loader, node resolution, validation, refresh CLI
 src/evaluation.py      experiments
 tests/                 pytest unit tests
