@@ -97,3 +97,54 @@ def test_long_path_is_shortened_unless_full_path():
     path = list(range(20))
     assert "12 more" in app.format_path(path, full=False)
     assert app.format_path(path, full=True).count("->") == 19
+
+
+def test_map_flag_saves_html_to_given_path(tmp_path):
+    target = tmp_path / "maps" / "route.html"
+    code, text = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "high",
+                      "--map", str(target)])
+    assert code == 0
+    assert f"Map saved to {target}" in text
+    assert "Toy node S" in target.read_text()
+
+
+def test_bare_map_flag_uses_default_path(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAPS_DIR", tmp_path)
+    code, text = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "low", "--map"])
+    assert code == 0
+    assert (tmp_path / "lm_S_to_lm_G_low.html").exists()
+
+
+def test_no_map_without_flag(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAPS_DIR", tmp_path)
+    code, text = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "low"])
+    assert code == 0
+    assert "Map saved" not in text and not any(tmp_path.iterdir())
+
+
+def test_open_flag_serves_map_over_http_not_file(tmp_path, monkeypatch):
+    from src import map_visualizer
+
+    monkeypatch.setattr(config, "MAPS_DIR", tmp_path)
+    served = []
+    monkeypatch.setattr(map_visualizer, "serve_map",
+                        lambda path, out=None: served.append(path))
+    code, _ = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "low", "--open"])
+    assert code == 0
+    assert served == [tmp_path / "lm_S_to_lm_G_low.html"]
+
+
+def test_map_flag_tells_how_to_view(tmp_path):
+    code, text = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "low",
+                      "--map", str(tmp_path / "m.html")])
+    assert code == 0
+    assert "python -m src.map_visualizer serve" in text
+
+
+def test_unwritable_map_path_returns_1(tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("not a directory")
+    code, text = run(["--start", "lm_S", "--dest", "lm_G", "--hill", "low",
+                      "--map", str(blocker / "map.html")])
+    assert code == 1
+    assert "Could not save the map" in text

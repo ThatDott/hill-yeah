@@ -4,9 +4,10 @@
     python app.py --area mintal           # interactive, processed Mintal graph
     python app.py --area mintal --start mintal_public_market \\
                   --dest mintal_national_high_school --hill high
+    python app.py --map --open            # also save an HTML map and serve it on localhost
 
 Any choice not given as a flag is asked for interactively. Exit codes: 0 success,
-1 no route or missing dataset, 2 invalid input.
+1 no route, missing dataset or map not saved, 2 invalid input.
 """
 import argparse
 import sys
@@ -156,7 +157,36 @@ def build_parser():
     parser.add_argument("--dest", help="destination landmark id")
     parser.add_argument("--hill", choices=list(config.HILL_WEIGHTS), help="hill penalty setting")
     parser.add_argument("--full-path", action="store_true", help="print every node of the path")
+    parser.add_argument("--map", nargs="?", const="", metavar="PATH",
+                        help="save an interactive HTML map (default: "
+                             "outputs/maps/<start>_to_<dest>_<hill>.html)")
+    parser.add_argument("--open", action="store_true",
+                        help="serve the saved map on localhost and open it in a browser "
+                             "(implies --map; Ctrl-C to stop)")
     return parser
+
+
+def write_map(G, result, names, path_arg, open_browser, out):
+    """Save the route map; return the exit code (0 saved, 1 could not save)."""
+    from src import map_visualizer  # folium is only imported when a map is requested
+
+    path = map_visualizer.default_map_path(result) if not path_arg else path_arg
+    try:
+        saved = map_visualizer.save_map(map_visualizer.build_map(G, result, names), path)
+    except OSError as exc:
+        print(f"\nCould not save the map to {path}: {exc}", file=out)
+        return 1
+    print(f"\nMap saved to {saved}", file=out)
+    if open_browser:
+        # Served over http, not file://, so OSM tiles get the Referer their policy requires.
+        try:
+            map_visualizer.serve_map(saved, out=out)
+        except OSError as exc:
+            print(f"Could not start the map server: {exc}", file=out)
+            return 1
+    else:
+        print(f"View it with: python -m src.map_visualizer serve {saved}", file=out)
+    return 0
 
 
 def main(argv=None, input_fn=input, out=sys.stdout):
@@ -194,6 +224,8 @@ def main(argv=None, input_fn=input, out=sys.stdout):
         return 2
 
     render(result, names, args.full_path, out)
+    if args.map is not None or args.open:
+        return write_map(G, result, names, args.map, args.open, out)
     return 0
 
 
