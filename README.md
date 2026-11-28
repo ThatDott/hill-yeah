@@ -34,14 +34,22 @@ The toy network works offline with no downloads:
 ```bash
 python app.py                    # interactive route planner
 python app.py --hill high        # avoid hills strongly
+python app.py --map --open       # also save an HTML map and view it on localhost
 python -m pytest -q              # run the tests
 ```
 
-Run `python app.py --help` for all options (`--start`, `--dest`, `--hill`, `--full-path`).
+Run `python app.py --help` for all options (`--start`, `--dest`, `--hill`, `--full-path`,
+`--map`, `--open`). For maps, see [Route maps](#route-maps).
 
 ## Using the real Mintal map
 
-Build the data once (needs internet):
+The processed Mintal graph is included in `data/processed/`, so this works straight away:
+
+```bash
+python app.py --area mintal
+```
+
+To rebuild the data from scratch (needs internet):
 
 ```bash
 python -m src.data_loader mintal running --raw-only   # download the OSM road network
@@ -49,11 +57,93 @@ python -m src.dem                                     # download the elevation t
 python -m src.data_loader mintal running              # add elevations and grades
 ```
 
-Then:
+## Route maps
+
+Each route can be saved as an interactive map. It shows:
+
+- start and destination markers
+- the elevation-aware route (solid blue) and the shortest-distance route (dashed grey)
+- steep segments (red)
+- a summary panel comparing both routes
+
+### 1. Plan a route and open its map
 
 ```bash
-python app.py --area mintal
+python app.py --area mintal --start mintal_public_market \
+              --dest mintal_elementary_school --hill high --open
 ```
+
+This prints the route as usual, saves the map to
+`outputs/maps/<start>_to_<dest>_<hill>.html`, and opens it in your browser. The terminal
+keeps running while you look at the map. Press **Ctrl-C** to stop it.
+
+- Without `--start`, `--dest` or `--hill`, the app asks for each one (a numbered landmark
+  menu).
+- Without `--area mintal`, the app uses the offline toy network.
+- Use `--map` instead of `--open` to save the map without opening it. Use
+  `--map path/to/file.html` to save it somewhere else.
+
+### 2. View a saved map later
+
+```bash
+python -m src.map_visualizer serve outputs/maps/<file>.html   # one map
+python -m src.map_visualizer serve                            # pick from all saved maps
+```
+
+| Option | Effect |
+|---|---|
+| `--port 8000` | Use a fixed port instead of any free one |
+| `--no-browser` | Don't open a browser; open the printed `http://127.0.0.1:...` link yourself |
+
+### 3. Run the visualizer from Python
+
+The map builder is `src/map_visualizer.py`. It takes the result of the route service, so
+you can make maps from a script or notebook:
+
+```python
+from src import data_loader, landmarks
+from src import map_visualizer as mv
+from src.route_service import RouteRequest, run_route_service
+
+G = data_loader.load_processed("mintal", "running")
+data = landmarks.load_landmarks()
+result = run_route_service(
+    G, RouteRequest("mintal_public_market", "mintal_elementary_school", "high"), data
+)
+names = {lm["id"]: lm["name"] for lm in landmarks.landmarks_for("mintal", data)}
+
+m = mv.build_map(G, result, names)              # folium.Map with both routes
+path = mv.save_map(m, mv.default_map_path(result))
+mv.serve_map(path)                              # open in the browser; Ctrl-C to stop
+```
+
+| Function | What it does |
+|---|---|
+| `build_map(G, result, names=None)` | Builds the map. `names` maps landmark ids to display names; ids are shown without it |
+| `default_map_path(result)` | Returns `outputs/maps/<start>_to_<dest>_<hill>.html` |
+| `save_map(m, path)` | Saves the map as one HTML file, creating folders as needed |
+| `serve_map(path=None, port=0, open_browser=True)` | Serves a map (or the maps folder) on `127.0.0.1` until Ctrl-C |
+
+Run the visualizer's tests with `python -m pytest -q tests/test_map_visualizer.py`.
+
+### Why not just double-click the HTML file?
+
+The background map comes from OpenStreetMap. Their
+[tile usage policy](https://operations.osmfoundation.org/policies/tiles/) requires the
+browser to send a `Referer` header, and browsers don't send one for files opened from disk.
+So the map has to be served over `http://` by the commands above. Opened as a file, it
+shows the routes on a blank background with a note on how to serve it.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The browser doesn't open | Copy the `http://127.0.0.1:...` link from the terminal into your browser |
+| Grey background with a yellow note | The file was opened directly. Use `python -m src.map_visualizer serve` |
+| "Address already in use" | Leave `--port` off, or pick another port |
+| No map tiles at all | Check your internet connection; the map and its tiles load online |
+
+Maps are saved in `outputs/maps/`, which is git-ignored.
 
 ## Other commands
 
@@ -63,6 +153,7 @@ python app.py --area mintal
 | `python phase3_demo.py [mintal]` | Expert-system ratings demo |
 | `python -m src.evaluation optimality` | A* vs UCS vs Dijkstra; writes to `results/` |
 | `python -m src.landmarks [--refresh]` | Inspect or refresh landmark node IDs |
+| `python -m src.map_visualizer serve [file]` | View saved route maps in the browser |
 
 ## Project layout
 
@@ -77,7 +168,8 @@ docs/           detailed documentation
 
 Key modules: `astar.py` (A*), `cost_function.py` (edge cost), `baseline.py`
 (Dijkstra/UCS), `knowledge_base.py` + `inference_engine.py` + `difficulty_scorer.py`
-(expert system), `route_service.py` (ties it all together).
+(expert system), `route_service.py` (ties it all together), `map_visualizer.py`
+(Folium route map).
 
 ## More documentation
 
