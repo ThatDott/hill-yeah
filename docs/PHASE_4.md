@@ -83,8 +83,67 @@ a one-line comparison against the shortest-distance route.
 | exit code | meaning |
 |---|---|
 | 0 | route shown |
-| 1 | no route, input ended at a prompt, or the Mintal graph is not built (the message gives the build command) |
+| 1 | no route, input ended at a prompt, the Mintal graph is not built (the message gives the build command), or the map could not be saved |
 | 2 | invalid `--start` or `--dest` (the valid ids are listed), or another request error |
 
 Tests: `python -m pytest -q tests/test_app.py`. They drive `main(argv, input_fn, out)`
 with scripted answers on the toy network.
+
+# Route map (`src/map_visualizer.py`, #18)
+
+```bash
+python app.py --start lm_S --dest lm_G --hill high --map        # outputs/maps/lm_S_to_lm_G_high.html
+python app.py --area mintal --start mintal_public_market \
+              --dest mintal_national_high_school --hill high --map --open
+python app.py ... --map path/to/route.html                       # custom location
+python -m src.map_visualizer serve outputs/maps/<file>.html      # view a saved map
+python -m src.map_visualizer serve                               # browse all saved maps
+```
+
+**View maps through the local server, not by double-clicking the file.** The background
+tiles come from `tile.openstreetmap.org`, and the
+[OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/) requires
+browsers to send a valid `Referer`. Browsers send none for `file://` pages, so OSM blocks
+those tiles ("Access blocked"). `--open` and `serve` start a server on `127.0.0.1` (any free
+port, `--port` to pick one) and open the map over `http://`; press Ctrl-C to stop it.
+Opened as a file, the map draws the routes on a blank background and shows a note with the
+`serve` command, and it makes no tile requests.
+
+How the map follows the tile policy (settings in `config.py`, next to `OSM_TILE_URL`):
+
+| policy rule | what the map does |
+|---|---|
+| use `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, no `a/b/c` subdomains | `config.OSM_TILE_URL`, max zoom 19 |
+| browsers must send a valid Referer and not suppress it | served over localhost; `<meta name="referrer" content="strict-origin-when-cross-origin">`; no tile requests from `file://` |
+| clear attribution, bottom right, not hidden by UI | "© OpenStreetMap contributors" linking to /copyright, plus a "Report a map issue" link; layer control moved to the bottom left |
+| no bulk download, prefetch, offline use or headless bots | only the viewer's browser fetches tiles, for the area on screen; nothing in Python downloads tiles, and tests check the HTML only |
+| honour caching headers | left to the browser's normal HTTP cache |
+
+```python
+from src import map_visualizer as mv
+m = mv.build_map(G, result, names)          # result: RouteResult; names: {landmark id: name}
+mv.save_map(m, mv.default_map_path(result))
+```
+
+The map is one standalone HTML file with:
+
+- **start** (green) and **destination** (red) markers, labelled with the landmark name
+- the **elevation-aware route** (solid blue) and the **shortest-distance route** (dashed grey)
+  in separate layers you can toggle (layer control at the bottom right)
+- a **steep segments** overlay (red) on elevation-aware edges with grade >= `config.STEEP_GRADE`
+- a **popup on each route** with distance, elevation gain, max sustained grade, steep share,
+  expert rating, distance-only baseline and node count
+- a **summary panel** (top right) comparing both routes side by side, with the expert
+  explanation under "Why this rating"
+
+Each hop is drawn with the parallel edge the router chose (the A* cost function for the
+elevation-aware route, length for the shortest route), the same choice `route_analyzer`
+makes, so the line matches the reported features. Edges with an OSMnx `geometry` follow
+the road shape; others are straight node-to-node segments. A start equal to the destination
+gives markers only.
+
+`--open` implies `--map` and keeps the CLI running until Ctrl-C. If the file cannot be written the CLI prints why and exits with 1.
+`outputs/` is git-ignored. Viewing the map needs internet: Leaflet loads from a CDN and the
+tiles from OpenStreetMap.
+
+Tests: `python -m pytest -q tests/test_map_visualizer.py tests/test_app.py`.
