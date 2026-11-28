@@ -13,3 +13,22 @@ from src.preprocessing import prepare_graph  # noqa: E402
 def toy():
     G, _ = prepare_graph(load_toy_graph())
     return G
+
+
+@pytest.fixture
+def toy_landmarks(toy):
+    """One landmark (id "lm_<node>") exactly on every toy node, including unreachable X."""
+    return {
+        "landmarks": [
+            {
+                "id": f"lm_{node}",
+                "name": f"Landmark at {node}",
+                "area": "toy",
+                "lat": data["y"],
+                "lon": data["x"],
+                "node_ids": {"running": node},
+            }
+            for node, data in toy.nodes(data=True)
+        ],
+        "pairs": {},
+    }
