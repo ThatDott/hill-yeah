@@ -101,6 +101,24 @@ def validate_landmarks(G, area="mintal", activity="running", data=None, strict=T
     return report
 
 
+def toy_landmarks(G):
+    """Landmark data for the toy network: one landmark ("lm_<node>") on every node."""
+    return {
+        "landmarks": [
+            {
+                "id": f"lm_{node}",
+                "name": f"Toy node {node}",
+                "area": "toy",
+                "lat": attrs["y"],
+                "lon": attrs["x"],
+                "node_ids": {"running": node},
+            }
+            for node, attrs in G.nodes(data=True)
+        ],
+        "pairs": {},
+    }
+
+
 def route_pair(pair_name, G, area="mintal", activity="running", data=None):
     """Return the two node IDs for a named pair such as `hilly_demo` or `flat_test`."""
     data = _data(data)
