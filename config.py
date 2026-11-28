@@ -61,3 +61,26 @@ HILL_WEIGHTS = {"distance_only": 0.0, "low": 1.0, "high": 5.0}
 # Route feature definitions (src/route_analyzer.py). Rationale: docs/KNOWLEDGE_BASE.md.
 SUSTAIN_WINDOW_M = 200.0  # window for "max sustained grade"; spans several 30 m DEM cells
 STEEP_GRADE = 0.08        # an edge at or above this grade counts as steep
+
+# Interactive route maps (src/map_visualizer.py). Generated files are git-ignored.
+MAPS_DIR = ROOT / "outputs" / "maps"
+
+# OpenStreetMap Standard tiles, used under https://operations.osmfoundation.org/policies/tiles/
+#   * exactly this HTTPS URL (no a/b/c subdomains)
+#   * a valid Referer: browsers send none for file:// pages, so maps are viewed through a
+#     local HTTP server (python -m src.map_visualizer serve) and the page loads no tiles
+#     when opened as a file
+#   * visible attribution, bottom right, never covered by other controls
+#   * tiles fetched only by the viewer's browser while browsing: no prefetch, bulk
+#     download, offline copies or headless rendering
+OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+OSM_TILE_MAX_ZOOM = 19
+OSM_ATTRIBUTION = (
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    ' | <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>'
+)
+MAP_COLORS = {
+    "elevation_aware": "#2563eb",   # blue, solid
+    "shortest_distance": "#6b7280", # grey, dashed
+    "steep": "#dc2626",             # red overlay on edges with grade >= STEEP_GRADE
+}
