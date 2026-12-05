@@ -7,8 +7,8 @@ Shows:
   1. A* routes at each hill setting, rated by the expert system next to the
      distance-only baseline, with the full explanation for one route
   2. Forward chaining cycle by cycle: chained rules fire only after their premises
-  3. Illustrative routes covering every category (Mintal itself is mostly flat),
-     including a flat and a hilly half marathon
+  3. Illustrative routes covering every category, including a flat and a hilly
+     half marathon
   4. Every rule with the points it adds, the distance base scale and the group caps
 """
 import sys

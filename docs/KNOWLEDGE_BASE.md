@@ -79,13 +79,14 @@ and a note when a cap reduced them.
 `distance_score(km)` alone, with elevation ignored. Because the expert system starts
 from the same score, the difference between the two ratings is exactly the hill knowledge.
 
-## Behaviour on Mintal (UP Mindanao campus + Mintal, 552 landmark pairs)
+## Behaviour on Mintal (Lipadas River to the coast, 650 landmark pairs)
 
-Routes run 0.2–6.2 km (median 1.8 km) and climb up to 168 m (median 21 m). With
-`distance_only`, the expert system rates 421 Easy / 129 Moderate / 2 Hard; only 14 pairs
-reach Moderate on distance alone, so the hill rules raise most of the harder ratings.
-The two Hard routes climb from Mintal to the campus sports facilities
-(Dunkin Donuts → Sports Complex: 6.2 km, 168 m, 3.1 Hard). Direction matters: going
+With `distance_only`, the expert system rates 459 Easy / 142 Moderate / 46 Hard /
+3 Very Hard. The hardest real route is Coastal Road Bago Aplaya → Lipadas River: 13.3 km
+and 381 m of climb, 4.2 Very Hard, where the distance-only baseline gives 3.2 Hard.
+Inside the campus–Mintal core, Dunkin Donuts → Sports Complex (4.9 km, 156 m) rates
+2.8 Moderate against a baseline of 1.9. Direction matters: going
 uphill to the campus rates up to a category higher than coming back down
 (Oblation → Sports Complex 2.2 Moderate, the reverse 1.3 Easy). The expert system is never
-below the baseline. Very Hard still needs longer routes, which the demo network covers.
+below the baseline. The reverse of the coast route (3.7 Hard) shows direction at
+scale: the same 13.3 km is Very Hard uphill and Hard downhill.
