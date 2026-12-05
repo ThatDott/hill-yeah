@@ -4,6 +4,12 @@ Each rule has an id, the activity it applies to, a condition over working-memory
 the facts it asserts, a score contribution, a factor group and explanation text.
 Rationale and sources for every number: docs/KNOWLEDGE_BASE.md.
 
+Scoring model: score = distance_score(km) + capped rule points.
+  * distance_score is the SAME scale the distance-only baseline uses, so a route on which
+    no hill rule fires gets exactly the baseline's score, and hills can only raise it.
+  * The distance rules (R1) therefore add no points; they classify the distance so that
+    chained rules such as R6 can reason about it.
+
 Avoiding double counting:
   * the tiers of one feature use non-overlapping ranges, so at most one fires;
   * correlated features (gain, sustained grade, steep share) share the "climbing" group,
@@ -17,10 +23,12 @@ Freeze THRESHOLDS before collecting human ratings, so the rules are not tuned on
 from dataclasses import dataclass, field
 from typing import Callable, Dict
 
-BASE_SCORE = 1.0  # score of a route on which no rule fires
+import numpy as np
 
-# Maximum points per factor group. 1.0 + 1.5 + 2.0 + 0.5 = 5.0, the top of the scale.
-GROUP_CAPS = {"distance": 1.5, "climbing": 2.0, "endurance": 0.5}
+# Maximum rule points per factor group, added on top of the distance score.
+GROUP_CAPS = {"climbing": 2.0, "endurance": 0.5}
+
+MAX_DISTANCE_KM = 15.0  # distance at which the distance score alone reaches 5.0
 
 # Lower bounds of each tier. A tier runs up to the next tier's bound.
 THRESHOLDS = {
@@ -31,6 +39,23 @@ THRESHOLDS = {
         "steep_share": {"some": 0.05, "much": 0.15},
     },
 }
+
+_DIST = THRESHOLDS["running"]["distance_km"]
+
+# (distance km, score) anchors: each distance tier bound starts the next category.
+DISTANCE_SCALE = [
+    (0.0, 1.0),                   # Easy from 0 km
+    (_DIST["moderate"], 2.0),     # Moderate from 3 km
+    (_DIST["long"], 3.0),         # Hard from 6 km
+    (_DIST["very_long"], 4.0),    # Very Hard from 10 km
+    (MAX_DISTANCE_KM, 5.0),
+]
+
+
+def distance_score(km: float) -> float:
+    """Score from distance alone, interpolated between DISTANCE_SCALE anchors (1.0-5.0)."""
+    kms, scores = zip(*DISTANCE_SCALE)
+    return float(np.interp(km, kms, scores))  # clamps below 0 km and above MAX_DISTANCE_KM
 
 
 @dataclass
@@ -58,15 +83,15 @@ def build_rules(t: Dict) -> list:
     grade, share = t["max_sustained_grade"], t["steep_share"]
 
     return [
-        # R1: distance tiers
+        # R1: distance tiers. No points: distance is already scored by distance_score().
         Rule("R1a", "running", _band("distance_km", dist["moderate"], dist["long"]),
-             {"distance_level": "moderate"}, 0.5, "distance",
+             {"distance_level": "moderate"}, 0.0, "distance",
              f"Moderate distance ({dist['moderate']:g}-{dist['long']:g} km)"),
         Rule("R1b", "running", _band("distance_km", dist["long"], dist["very_long"]),
-             {"distance_level": "long"}, 1.0, "distance",
+             {"distance_level": "long"}, 0.0, "distance",
              f"Long distance ({dist['long']:g}-{dist['very_long']:g} km)"),
         Rule("R1c", "running", _band("distance_km", dist["very_long"]),
-             {"distance_level": "very_long"}, 1.5, "distance",
+             {"distance_level": "very_long"}, 0.0, "distance",
              f"Very long distance (>= {dist['very_long']:g} km)"),
 
         # R2: total climbing

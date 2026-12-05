@@ -15,7 +15,7 @@ flowchart LR
     B -->|RouteFeatures| C["inference_engine.py<br/>forward_chain()"]
     K["knowledge_base.py<br/>rules_for()"] -->|rules| C
     C -->|fired rules| D["difficulty_scorer.py<br/>score_route()"]
-    K -->|BASE_SCORE, GROUP_CAPS| D
+    K -->|distance_score, GROUP_CAPS| D
     D --> R["DifficultyResult<br/>score, category, explanation"]
     B -->|RouteFeatures| E["baseline_rating.py<br/>distance_only_rating()"]
     K -->|distance tiers| E
@@ -57,8 +57,8 @@ knowledge_base.py ─────► inference_engine.py      (engine is rule-ag
   the graph, so it can be tested on hand-written features.
 - The engine knows nothing about running. It works with any list of `Rule` objects, which
   is why its tests use throwaway rules.
-- The baseline reuses the knowledge base's distance tiers and the scorer's scale, so the
-  two ratings are directly comparable.
+- The baseline and the expert system start from the same `distance_score()`, so on a
+  route with no hills they agree exactly, and any difference is the hill knowledge.
 
 ---
 
@@ -89,8 +89,8 @@ noise.
 | Name | What it does |
 |---|---|
 | `THRESHOLDS` | Tier bounds for each feature, e.g. distance `moderate: 3.0, long: 6.0, very_long: 10.0`. The one place to tune the rules. |
-| `BASE_SCORE` | 1.0, the score when no rule fires. |
-| `GROUP_CAPS` | Maximum points per factor group: `distance` 1.5, `climbing` 2.0, `endurance` 0.5. |
+| `DISTANCE_SCALE`, `distance_score(km)` | Score from distance alone: 0 km → 1.0, 3 → 2.0, 6 → 3.0, 10 → 4.0, 15 → 5.0, interpolated in between. Both the expert system and the baseline start from it. |
+| `GROUP_CAPS` | Maximum rule points per factor group: `climbing` 2.0, `endurance` 0.5. |
 | `Rule` | Dataclass: `id`, `activity`, `condition` (facts → bool), `asserts` (facts it adds), `contribution` (points), `group`, `explanation`. |
 | `_band(feature, low, high)` | Builds a condition that is true when `low ≤ facts[feature] < high`. Every tiered rule uses it, so the tiers can never overlap. |
 | `build_rules(thresholds)` | Creates the 11 rules from a thresholds dict, so experiments can try different thresholds without editing the rules. |
@@ -139,7 +139,7 @@ cycle 2.
 |---|---|
 | `DifficultyResult` | Dataclass: `score`, `category`, `fired_rule_ids`, `explanation`. Used by both the expert system and the baseline. |
 | `rate(features)` | **Main entry point.** Runs `forward_chain` with the running rules, then `score_route`. |
-| `score_route(features, fired_rules)` | Starts at `BASE_SCORE`, adds each rule's points without letting its group exceed its cap, then builds the score, category and explanation. |
+| `score_route(features, fired_rules)` | Starts at `distance_score(km)`, adds each rule's points without letting its group exceed its cap, then builds the score, category and explanation. |
 | `finalize_score(raw)` | Clamps to 1.0–5.0 and truncates to one decimal. |
 | `categorize(score)` | 1.0–1.9 Easy, 2.0–2.9 Moderate, 3.0–3.9 Hard, 4.0–5.0 Very Hard. Raises `ValueError` outside 1–5. |
 | `describe_features(features)` | The one-line feature summary at the top of each explanation. |
@@ -153,8 +153,7 @@ jump to Moderate. Truncating keeps a score in the category its value actually fa
 
 | Name | What it does |
 |---|---|
-| `DISTANCE_SCALE` | Anchor points `(km, score)`: 0 → 1.0, 3 → 2.0, 6 → 3.0, 10 → 4.0, 15 → 5.0. Built from the knowledge base's distance tiers. |
-| `distance_only_rating(features)` | Interpolates the score from distance alone, then categorizes it. Gain, grade and steep share are ignored. |
+| `distance_only_rating(features)` | Takes the knowledge base's `distance_score()` alone, then categorizes it. Gain, grade and steep share are ignored. |
 
 ---
 
@@ -169,18 +168,20 @@ jump to Moderate. Truncating keeps a score in the category its value actually fa
 | 3 | nothing → stop | |
 
 ```
-Hard (3.0/5) - 8.00 km, 50 m gain, max sustained grade 3.0%, 0% steep.
-- R1b: Long distance (6-10 km) (+1)
+Very Hard (4.5/5) - 8.00 km, 50 m gain, max sustained grade 3.0%, 0% steep.
+- Distance base: 3.50 for 8.00 km (same scale as the distance-only baseline)
+- R1b: Long distance (6-10 km)
 - R2a: Moderate elevation gain (30-75 m) (+0.5)
 - R6: High endurance demand: a long route that also climbs (+0.5)
 ```
 
-The baseline gives `Hard (3.5/5)` from distance alone. Here the two ratings roughly agree.
+The baseline gives `Hard (3.5/5)` from distance alone; the climb adds 1.0 on top.
 
 **A short, very steep route:** 2 km, 120 m gain, 10% sustained grade, 30% steep.
 
 ```
-Hard (3.0/5) - 2.00 km, 120 m gain, max sustained grade 10.0%, 30% steep.
+Hard (3.6/5) - 2.00 km, 120 m gain, max sustained grade 10.0%, 30% steep.
+- Distance base: 1.67 for 2.00 km (same scale as the distance-only baseline)
 - R2b: High elevation gain (>= 75 m) (+1)
 - R3b: Steep sustained climb (>= 8% grade) (+1)
 - R4b: Many steep sections (>= 15% of the route) (+0) [capped: climbing limit 2]

@@ -30,9 +30,9 @@ Each rule's tiers are non-overlapping, so for each feature at most one tier fire
 
 | Rule | Condition | Asserts | Points | Group |
 |---|---|---|---|---|
-| R1a | 3 ≤ distance < 6 km | `distance_level = moderate` | +0.5 | distance |
-| R1b | 6 ≤ distance < 10 km | `distance_level = long` | +1.0 | distance |
-| R1c | distance ≥ 10 km | `distance_level = very_long` | +1.5 | distance |
+| R1a | 3 ≤ distance < 6 km | `distance_level = moderate` | 0 (see Scoring) | distance |
+| R1b | 6 ≤ distance < 10 km | `distance_level = long` | 0 (see Scoring) | distance |
+| R1c | distance ≥ 10 km | `distance_level = very_long` | 0 (see Scoring) | distance |
 | R2a | 30 ≤ gain < 75 m | `gain_level = moderate` | +0.5 | climbing |
 | R2b | gain ≥ 75 m | `gain_level = high` | +1.0 | climbing |
 | R3a | 4% ≤ sustained grade < 8% | `grade_level = moderate` | +0.5 | climbing |
@@ -54,21 +54,27 @@ Rationale (sources to be added):
 
 ## Scoring
 
-`score = 1.0 + Σ contributions`, with each group capped (`distance` 1.5, `climbing` 2.0,
-`endurance` 0.5). The caps sum to a maximum of exactly 5.0. The score is truncated to one
-decimal, then categorized: 1.0–1.9 Easy, 2.0–2.9 Moderate, 3.0–3.9 Hard, 4.0–5.0 Very Hard.
+`score = distance_score(km) + Σ rule points`, with each group capped (`climbing` 2.0,
+`endurance` 0.5) and the total clamped to 5.0.
+
+`distance_score` maps distance linearly between the anchors 0 km → 1.0, 3 km → 2.0,
+6 km → 3.0, 10 km → 4.0 and 15 km → 5.0 (`DISTANCE_SCALE` in `knowledge_base.py`). It is
+the same scale the distance-only baseline uses, so a route on which no hill rule fires gets
+exactly the baseline's rating, and hill rules can only raise it. The R1 rules add no points
+of their own; they classify the distance so that R6 can reason about it.
+
+The score is truncated to one decimal, then categorized: 1.0–1.9 Easy, 2.0–2.9 Moderate, 3.0–3.9 Hard, 4.0–5.0 Very Hard.
 The explanation lists every fired rule in firing order, with the points it actually added
 and a note when a cap reduced them.
 
 ## Distance-only baseline
 
-Same distance tiers, with elevation ignored. Distance maps linearly onto the score
-scale between the anchors 0 km → 1.0, 3 km → 2.0, 6 km → 3.0, 10 km → 4.0 and 15 km → 5.0,
-so its categories use the same boundaries as R1.
+`distance_score(km)` alone, with elevation ignored. Because the expert system starts
+from the same score, the difference between the two ratings is exactly the hill knowledge.
 
 ## Behaviour on Mintal (w = 5, 110 landmark pairs)
 
 Routes are short (median 1.0 km, max 3.6 km) and gentle (median gain 9 m, max sustained
-grade ≤ 4.6%). The expert system rates 96 Easy / 14 Moderate; the baseline rates
-100 Easy / 10 Moderate. A wider study area or longer routes would be needed to exercise
-the Hard and Very Hard rules on real data.
+grade ≤ 4.6%). The expert system rates 87 Easy / 17 Moderate / 6 Hard; the baseline rates
+100 Easy / 10 Moderate. The expert system is never below the baseline, and the two agree
+on the category for 91 of the 110 routes.

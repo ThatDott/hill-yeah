@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import List
 
 from src.inference_engine import forward_chain
-from src.knowledge_base import BASE_SCORE, GROUP_CAPS, rules_for
+from src.knowledge_base import GROUP_CAPS, distance_score, rules_for
 
 MIN_SCORE, MAX_SCORE = 1.0, 5.0
 
@@ -47,10 +47,16 @@ def describe_features(features) -> str:
 
 
 def score_route(features, fired_rules) -> DifficultyResult:
-    """Base score plus each fired rule's contribution, capped per factor group."""
+    """Distance score plus each fired rule's points, capped per factor group.
+
+    Starting from the distance-only baseline's score means a route on which no hill rule
+    fires is rated exactly like the baseline, and hill rules can only raise the rating.
+    """
+    base = distance_score(features.distance_km)
+    lines = [f"- Distance base: {base:.2f} for {features.distance_km:.2f} km "
+             "(same scale as the distance-only baseline)"]
     used = {}  # points already counted per group
-    total = BASE_SCORE
-    lines = []
+    total = base
 
     for rule in fired_rules:
         # Only add what is left under the group's cap, so one factor is not counted twice.
@@ -59,21 +65,26 @@ def score_route(features, fired_rules) -> DifficultyResult:
         used[rule.group] = used.get(rule.group, 0.0) + points
         total += points
 
-        line = f"- {rule.id}: {rule.explanation} (+{points:g})"
+        # Classification-only rules (e.g. distance tiers) carry no points to show.
+        line = f"- {rule.id}: {rule.explanation}"
+        if rule.contribution:
+            line += f" (+{points:g})"
         if points < rule.contribution:
             line += f" [capped: {rule.group} limit {cap:g}]"
         lines.append(line)
 
+    if total > MAX_SCORE:
+        lines.append(f"- Total {total:.2f} capped at the scale maximum {MAX_SCORE:g}")
+
     score = finalize_score(total)
     category = categorize(score)
     header = f"{category} ({score:.1f}/5) - {describe_features(features)}."
-    body = lines or [f"- No difficulty rules fired; base score {BASE_SCORE:g}."]
 
     return DifficultyResult(
         score=score,
         category=category,
         fired_rule_ids=[r.id for r in fired_rules],
-        explanation="\n".join([header, *body]),
+        explanation="\n".join([header, *lines]),
     )
 
 

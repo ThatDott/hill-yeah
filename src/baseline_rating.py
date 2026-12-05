@@ -1,34 +1,18 @@
 """Distance-only difficulty rating: the expert system's baseline.
 
 It answers "how hard would this route look if we ignored hills?" It uses total distance
-only (no elevation gain, sustained grade or steep share) and the same distance tiers as
-the knowledge base, so any rating difference comes from elevation knowledge alone.
-
-Distance maps linearly onto the 1-5 scale between the tier bounds below, so its output
-(DifficultyResult) is directly comparable with the expert system's rating.
+only (no elevation gain, sustained grade or steep share) and the knowledge base's
+distance_score(), the same distance scale the expert system starts from. So the expert
+system equals this baseline on a route with no hill rules, and any difference between
+the two comes from elevation knowledge alone.
 """
-import numpy as np
-
 from src.difficulty_scorer import DifficultyResult, categorize, finalize_score
-from src.knowledge_base import THRESHOLDS
-
-_TIERS = THRESHOLDS["running"]["distance_km"]
-MAX_DISTANCE_KM = 15.0  # distance at which the baseline reaches 5.0
-
-# (distance km, score) anchor points: each tier bound starts the next category.
-DISTANCE_SCALE = [
-    (0.0, 1.0),                      # Easy from 0 km
-    (_TIERS["moderate"], 2.0),       # Moderate from 3 km
-    (_TIERS["long"], 3.0),           # Hard from 6 km
-    (_TIERS["very_long"], 4.0),      # Very Hard from 10 km
-    (MAX_DISTANCE_KM, 5.0),
-]
+from src.knowledge_base import distance_score
 
 
 def distance_only_rating(features) -> DifficultyResult:
     """Rate a route from its distance alone."""
-    km, scores = zip(*DISTANCE_SCALE)
-    score = finalize_score(float(np.interp(features.distance_km, km, scores)))  # clamps ends
+    score = finalize_score(distance_score(features.distance_km))
     category = categorize(score)
 
     return DifficultyResult(

@@ -5,7 +5,8 @@ import pytest
 
 from src.difficulty_scorer import categorize, finalize_score, rate, score_route
 from src.inference_engine import forward_chain
-from src.knowledge_base import BASE_SCORE, RULES, Rule, rules_for
+from src.baseline_rating import distance_only_rating
+from src.knowledge_base import RULES, Rule, rules_for
 from src.route_analyzer import RouteFeatures
 
 DUMMY_RULES = [
@@ -109,29 +110,44 @@ def test_finalize_truncates_and_clamps(raw, final):
     assert finalize_score(raw) == final
 
 
-def test_no_rules_gives_base_score():
-    result = score_route(route(), [])
-    assert (result.score, result.category) == (BASE_SCORE, "Easy")
-    assert "No difficulty rules fired" in result.explanation
+@pytest.mark.parametrize("km", [0.5, 1.0, 2.9, 3.0, 4.5, 8.0, 12.0, 20.0])
+def test_flat_route_matches_distance_only_baseline(km):
+    expert, baseline = rate(route(km=km)), distance_only_rating(route(km=km))
+    assert (expert.score, expert.category) == (baseline.score, baseline.category)
+
+
+@pytest.mark.parametrize("km", [0.5, 2.0, 2.9, 5.0, 8.0, 12.0])
+@pytest.mark.parametrize("gain,grade,share", [(0, 0, 0), (40, 0.05, 0.02),
+                                              (120, 0.10, 0.30), (500, 0.15, 0.6)])
+def test_expert_never_rates_below_baseline(km, gain, grade, share):
+    f = route(km=km, gain=gain, grade=grade, share=share)
+    assert rate(f).score >= distance_only_rating(f).score
+
+
+def test_explanation_shows_distance_base():
+    result = score_route(route(km=1.0), [])
+    assert (result.score, result.category) == (1.3, "Easy")
+    assert "Distance base: 1.33" in result.explanation
 
 
 def test_climbing_group_is_capped():
-    # Raw climbing points: 1.0 + 1.0 + 0.5 + 0.5 = 3.0, capped to 2.0.
+    # Distance base 1.67 + climbing points 1.0 + 1.0 + 0.5 + 0.5 = 3.0, capped to 2.0.
     result = rate(route(km=2.0, gain=120, grade=0.10, share=0.30))
-    assert result.score == 3.0
+    assert result.score == 3.6
     assert result.category == "Hard"
-    assert "capped" in result.explanation
+    assert "capped: climbing limit 2" in result.explanation
 
 
 def test_hardest_possible_route_scores_exactly_five():
     result = rate(route(km=20.0, gain=500, grade=0.15, share=0.6))
     assert (result.score, result.category) == (5.0, "Very Hard")
+    assert "capped at the scale maximum" in result.explanation
 
 
 @pytest.mark.parametrize("features,score,category", [
-    (route(km=1.0, gain=9), 1.0, "Easy"),                          # typical Mintal route
-    (route(km=4.0, gain=40, grade=0.05), 2.5, "Moderate"),         # R1a + R2a + R3a
-    (route(km=8.0, gain=50, grade=0.03), 3.0, "Hard"),             # R1b + R2a + R6
+    (route(km=1.0, gain=9), 1.3, "Easy"),                          # typical Mintal route
+    (route(km=4.0, gain=40, grade=0.05), 3.3, "Hard"),             # 2.33 + R2a + R3a
+    (route(km=8.0, gain=50, grade=0.03), 4.5, "Very Hard"),        # 3.5 + R2a + R6
 ])
 def test_sample_routes(features, score, category):
     result = rate(features)
