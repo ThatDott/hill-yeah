@@ -149,7 +149,6 @@ Maps are saved in `outputs/maps/`, which is git-ignored.
 
 | Command | What it does |
 |---|---|
-| `python checkpoint_demo.py [mintal]` | Baseline vs A* on a small case |
 | `python phase3_demo.py [mintal]` | Expert-system ratings demo |
 | `python -m src.evaluation optimality` | A* vs UCS vs Dijkstra; writes to `results/` |
 | `python -m src.landmarks [--refresh]` | Inspect or refresh landmark node IDs |

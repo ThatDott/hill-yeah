@@ -1,4 +1,4 @@
-"""Elevation-aware edge cost  C(u,v) = d(u,v) * (1 + w * p(u,v)).          [Member 1 - YOUR CODE]
+"""Elevation-aware edge cost  C(u,v) = d(u,v) * (1 + w * p(u,v)).
 
 Penalty: p(u,v) = max(grade, 0), where grade is the DIRECTED rise/length of the edge.
 
