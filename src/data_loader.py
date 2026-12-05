@@ -66,6 +66,25 @@ def _as_bool(value):
     return str(value).lower() == "true"
 
 
+def split_bbox(bbox, tiles, overlap_m=config.TILE_OVERLAP_M):
+    """Cut a (west, south, east, north) box into `tiles` west-to-east strips.
+
+    Neighbouring strips overlap by `overlap_m`, so a road crossing a seam is
+    downloaded whole in at least one strip and the strips join at shared OSM nodes.
+    """
+    west, south, east, north = bbox
+    if tiles == 1:
+        return [list(bbox)]
+    pad = overlap_m / 2 / (111_320 * math.cos(math.radians((south + north) / 2)))
+    width = (east - west) / tiles
+    strips = []
+    for i in range(tiles):
+        left = west + i * width - (pad if i > 0 else 0)
+        right = west + (i + 1) * width + (pad if i < tiles - 1 else 0)
+        strips.append([round(left, 6), south, round(right, 6), north])
+    return strips
+
+
 def build_query(area, activity):
     """Return the exact OSMnx query parameters used for a raw graph."""
     _validate_choice(area, activity)
@@ -74,11 +93,9 @@ def build_query(area, activity):
         "schema_version": config.RAW_CACHE_SCHEMA,
         "area": area,
         "activity": activity,
-        "api": "osmnx.graph_from_point",
-        "center": list(spec["center"]),
-        "dist": spec["dist"],
-        "dist_type": "bbox",
-        "bbox": list(spec["bbox"]),
+        "api": "osmnx.graph_from_bbox",
+        "bbox": list(spec["bbox"]),  # (west, south, east, north)
+        "tiles": split_bbox(spec["bbox"], spec.get("tiles", 1)),
         "network_type": config.NETWORK_TYPE[activity],
         "custom_filter": config.CUSTOM_FILTERS.get(activity),
         "simplify": True,
@@ -87,8 +104,7 @@ def build_query(area, activity):
 
 def _describe_query(query):
     return (
-        f"api={query['api']} center={query['center']} dist={query['dist']}m "
-        f"dist_type={query['dist_type']} bbox={query['bbox']} "
+        f"api={query['api']} bbox={query['bbox']} tiles={len(query['tiles'])} "
         f"network_type={query['network_type']} "
         f"custom_filter={query['custom_filter']!r} simplify={query['simplify']}"
     )
@@ -100,14 +116,29 @@ def download_network(area: str, activity: str):
     try:
         import osmnx as ox
 
-        return ox.graph_from_point(
-            query["center"],
-            dist=query["dist"],
-            dist_type=query["dist_type"],
-            network_type=query["network_type"],
-            simplify=query["simplify"],
-            custom_filter=query["custom_filter"],
-        )
+        if len(query["tiles"]) == 1:
+            return ox.graph_from_bbox(
+                tuple(query["bbox"]),
+                network_type=query["network_type"],
+                simplify=query["simplify"],
+                custom_filter=query["custom_filter"],
+            )
+        # Download each tile unsimplified, join them on shared OSM node ids, then
+        # simplify once so no road is split at a tile seam.
+        parts = [
+            ox.graph_from_bbox(
+                tuple(tile),
+                network_type=query["network_type"],
+                simplify=False,
+                retain_all=True,
+                custom_filter=query["custom_filter"],
+            )
+            for tile in query["tiles"]
+        ]
+        G = nx.compose_all(parts)
+        if query["simplify"]:
+            G = ox.simplify_graph(G)
+        return ox.truncate.largest_component(G)
     except Exception as exc:
         raise NetworkDownloadError(
             f"failed to download OSM network for {area}/{activity} "
@@ -232,11 +263,7 @@ def cache_raw_network(G, area, activity, query, validation=None, downloaded_on=N
         "downloaded_on": downloaded_on or datetime.now(timezone.utc).date().isoformat(),
         "query": query,
         "query_description": _describe_query(query),
-        "study_area": {
-            "center": list(spec["center"]),
-            "dist": spec["dist"],
-            "bbox": list(spec["bbox"]),
-        },
+        "study_area": {"bbox": list(spec["bbox"])},
         "graph_file": raw_graph_path(area, activity).name,
         "node_count": G.number_of_nodes(),
         "edge_count": G.number_of_edges(),

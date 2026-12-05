@@ -1,6 +1,6 @@
 {
   "description": "Fixed Mintal study area and start/destination landmarks for reproducible route tests. Node IDs are a snapshot; landmarks are always re-resolved against the graph that is actually loaded.",
-  "coordinate_source": "Google Earth placemarks chosen by the project team around the UP Mindanao campus and central Mintal, exported to KML ('170 Elevation Points.kml') on 2026-12-06. google_earth_elevation_m is kept only to cross-check the DEM; routing uses DEM elevations.",
+  "coordinate_source": "Google Earth placemarks chosen by the project team from Lipadas River through the UP Mindanao campus and central Mintal to the Bago Aplaya coast, exported to KML ('170 Elevation Points(1).kml') on 2026-12-06. google_earth_elevation_m is kept only to cross-check the DEM; routing uses DEM elevations.",
   "node_id_source": {
     "method": "nearest_node() on cached raw graphs from data_loader.ensure_raw_network",
     "status": "snapshot",
@@ -12,41 +12,44 @@
         "schema_version": 1,
         "area": "mintal",
         "activity": "running",
-        "api": "osmnx.graph_from_point",
-        "center": [
-          7.0866,
-          125.4908
-        ],
-        "dist": 2650,
-        "dist_type": "bbox",
+        "api": "osmnx.graph_from_bbox",
         "bbox": [
-          125.466812,
-          7.062795,
-          125.514788,
-          7.110405
+          125.440624,
+          7.035581,
+          125.540935,
+          7.097582
+        ],
+        "tiles": [
+          [
+            125.440624,
+            7.035581,
+            125.492137,
+            7.097582
+          ],
+          [
+            125.489422,
+            7.035581,
+            125.540935,
+            7.097582
+          ]
         ],
         "network_type": "walk",
-        "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
+        "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|trunk|trunk_link)$\"]",
         "simplify": true
       }
     },
     "node_counts": {
-      "running": 2786
+      "running": 7310
     },
     "note": "Runtime resolution still checks for drift against the loaded graph."
   },
   "study_area": {
     "mintal": {
-      "center": [
-        7.0866,
-        125.4908
-      ],
-      "dist_m": 2650,
       "bbox": [
-        125.466812,
-        7.062795,
-        125.514788,
-        7.110405
+        125.440624,
+        7.035581,
+        125.540935,
+        7.097582
       ],
       "networks": {
         "running": "walk"
@@ -238,7 +241,7 @@
       "lon": 125.502028,
       "google_earth_elevation_m": 115.2,
       "node_ids": {
-        "running": 685054576
+        "running": 13651403059
       }
     },
     {
@@ -304,7 +307,7 @@
       "lon": 125.510226,
       "google_earth_elevation_m": 96.0,
       "node_ids": {
-        "running": 2352113409
+        "running": 5108120987
       }
     },
     {
@@ -317,6 +320,28 @@
       "node_ids": {
         "running": 1298055785
       }
+    },
+    {
+      "id": "lipadas_river",
+      "name": "Lipadas River",
+      "area": "mintal",
+      "lat": 7.092128,
+      "lon": 125.44515,
+      "google_earth_elevation_m": 334.5,
+      "node_ids": {
+        "running": 5102048837
+      }
+    },
+    {
+      "id": "coastal_road_bago_aplaya",
+      "name": "Coastal Road Bago Aplaya",
+      "area": "mintal",
+      "lat": 7.040073,
+      "lon": 125.536409,
+      "google_earth_elevation_m": 3.5,
+      "node_ids": {
+        "running": 9084127575
+      }
     }
   ],
   "pairs": {
@@ -327,7 +352,11 @@
     "flat_test": [
       "minute_burger",
       "upub"
+    ],
+    "coast_to_hills": [
+      "coastal_road_bago_aplaya",
+      "lipadas_river"
     ]
   },
-  "pairs_note": "Chosen from the rebuilt graph (2026-12-06): hilly_demo climbs 168 m over 6.2 km (rated Hard); flat_test is 1.1 km with 5-7 m of climb and at most 1.5% grade."
+  "pairs_note": "Chosen from the rebuilt graph (2026-12-06, trunk roads included): hilly_demo climbs 156 m over 4.9 km (2.8 Moderate, baseline 1.9); flat_test is 0.9 km with 5-8 m of climb and at most 1.2% grade; coast_to_hills climbs 381 m over 13.3 km (Very Hard, and Hard in reverse)."
 }

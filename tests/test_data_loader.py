@@ -1,6 +1,8 @@
 import json
+import math
 import sys
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import networkx as nx
 import pytest
@@ -15,9 +17,14 @@ class FakeOSMnx:
     def __init__(self, graph):
         self.graph = graph
         self.calls = []
+        # Joining tiles simplifies once and keeps the largest component; identity here.
+        self.truncate = SimpleNamespace(largest_component=lambda G: G)
 
-    def graph_from_point(self, center, **kwargs):
-        self.calls.append((center, kwargs))
+    def simplify_graph(self, G):
+        return G
+
+    def graph_from_bbox(self, bbox, **kwargs):
+        self.calls.append((bbox, kwargs))
         return self.graph
 
     def save_graphml(self, G, filepath):
@@ -74,33 +81,35 @@ def test_ensure_raw_network_caches_and_reloads(fake_osm):
 
     assert graph_path.exists()
     assert metadata_path.exists()
-    assert len(fake_osm.calls) == 1
+    tiles = data_loader.split_bbox(config.STUDY_AREAS["mintal"]["bbox"],
+                                   config.STUDY_AREAS["mintal"].get("tiles", 1))
+    assert len(fake_osm.calls) == len(tiles)  # one request per tile
     assert fake_osm.calls[0][1]["network_type"] == "walk"
     assert fake_osm.calls[0][1]["custom_filter"] == config.RUNNING_CUSTOM_FILTER
 
     metadata = data_loader.load_raw_metadata("mintal", "running")
     assert metadata["downloaded_on"] == datetime.now(timezone.utc).date().isoformat()
-    assert metadata["query"]["center"] == list(config.STUDY_AREAS["mintal"]["center"])
+    assert [list(bbox) for bbox, _ in fake_osm.calls] == tiles
     assert metadata["query"]["bbox"] == list(config.STUDY_AREAS["mintal"]["bbox"])
-    assert metadata["study_area"]["dist"] == config.STUDY_AREAS["mintal"]["dist"]
+    assert metadata["study_area"]["bbox"] == list(config.STUDY_AREAS["mintal"]["bbox"])
     assert metadata["validation"]["ok"] is True
 
     cached = data_loader.ensure_raw_network("mintal", "running")
     offline = data_loader.load_raw_network("mintal", "running")
-    assert len(fake_osm.calls) == 1
+    assert len(fake_osm.calls) == len(tiles)  # served from the cache
     assert cached.number_of_nodes() == G.number_of_nodes()
     assert offline.number_of_edges() == G.number_of_edges()
 
 
 def test_cache_is_invalidated_when_query_changes(fake_osm, monkeypatch):
     data_loader.ensure_raw_network("mintal", "running")
-    assert len(fake_osm.calls) == 1
+    first = len(fake_osm.calls)
 
     old_filter = config.CUSTOM_FILTERS["running"]
     monkeypatch.setitem(config.CUSTOM_FILTERS, "running", old_filter.replace("footway", "path"))
     data_loader.ensure_raw_network("mintal", "running")
 
-    assert len(fake_osm.calls) == 2
+    assert len(fake_osm.calls) == 2 * first
     assert data_loader.load_raw_metadata("mintal", "running")["query"]["custom_filter"] != old_filter
 
 
@@ -108,11 +117,33 @@ def test_download_network_wraps_osm_failures(fake_osm, monkeypatch):
     def fail(*args, **kwargs):
         raise TimeoutError("OSM timed out")
 
-    monkeypatch.setattr(fake_osm, "graph_from_point", fail)
+    monkeypatch.setattr(fake_osm, "graph_from_bbox", fail)
     with pytest.raises(data_loader.NetworkDownloadError, match="mintal/running") as exc:
         data_loader.download_network("mintal", "running")
 
     assert "OSM timed out" in str(exc.value)
+
+
+def test_split_bbox_covers_the_box_with_overlapping_strips():
+    bbox = (125.44, 7.03, 125.54, 7.10)
+    assert data_loader.split_bbox(bbox, 1) == [list(bbox)]
+
+    west, east = data_loader.split_bbox(bbox, 2)
+    assert west[0] == bbox[0] and east[2] == bbox[2]          # outer edges unchanged
+    assert west[1::2] == east[1::2] == [bbox[1], bbox[3]]     # full south-north span
+    overlap_deg = west[2] - east[0]
+    assert overlap_deg > 0                                    # strips overlap at the seam
+    assert overlap_deg * 111_320 * math.cos(math.radians(7.065)) == pytest.approx(
+        config.TILE_OVERLAP_M, rel=0.01)
+
+
+def test_tiled_download_joins_tiles(fake_osm, monkeypatch):
+    monkeypatch.setitem(config.STUDY_AREAS["mintal"], "tiles", 3)
+    G = data_loader.download_network("mintal", "running")
+
+    assert len(fake_osm.calls) == 3
+    assert all(kwargs["simplify"] is False for _, kwargs in fake_osm.calls)  # simplified once, after joining
+    assert G.number_of_nodes() == fake_osm.graph.number_of_nodes()
 
 
 def test_validate_network_rejects_empty_graph():
