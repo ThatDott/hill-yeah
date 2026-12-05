@@ -79,10 +79,13 @@ and a note when a cap reduced them.
 `distance_score(km)` alone, with elevation ignored. Because the expert system starts
 from the same score, the difference between the two ratings is exactly the hill knowledge.
 
-## Behaviour on Mintal (w = 5, 110 landmark pairs)
+## Behaviour on Mintal (UP Mindanao campus + Mintal, 552 landmark pairs)
 
-Routes are short (median 1.0 km, max 3.6 km) and gentle (median gain 9 m, max sustained
-grade ≤ 4.6%). The baseline rates all 110 Easy, since none is near 5 km; the expert
-system rates 100 Easy / 10 Moderate, so on campus-scale routes the hill rules are the only
-thing that raises a rating. The expert system is never below the baseline. No real route
-reaches Hard, so mock routes are needed to exercise the Hard and Very Hard ratings.
+Routes run 0.2–6.2 km (median 1.8 km) and climb up to 168 m (median 21 m). With
+`distance_only`, the expert system rates 421 Easy / 129 Moderate / 2 Hard; only 14 pairs
+reach Moderate on distance alone, so the hill rules raise most of the harder ratings.
+The two Hard routes climb from Mintal to the campus sports facilities
+(Dunkin Donuts → Sports Complex: 6.2 km, 168 m, 3.1 Hard). Direction matters: going
+uphill to the campus rates up to a category higher than coming back down
+(Oblation → Sports Complex 2.2 Moderate, the reverse 1.3 Easy). The expert system is never
+below the baseline. Very Hard still needs longer routes, which the demo network covers.

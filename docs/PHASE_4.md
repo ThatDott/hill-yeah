@@ -8,7 +8,7 @@ from src.route_service import RouteRequest, run_route_service
 
 G = data_loader.load_processed("mintal", "running")
 result = run_route_service(
-    G, RouteRequest("mintal_public_market", "mintal_national_high_school", "high")
+    G, RouteRequest("dunkin_donuts", "sports_complex", "high")
 )
 result.elevation_aware.expert.explanation   # why the A* route got its rating
 result.as_dict()                            # JSON-friendly, for the UI or saved results
@@ -65,8 +65,8 @@ The tests run on the toy network, using the `toy_landmarks` fixture in `tests/co
 ```bash
 python app.py                         # interactive, toy network (no internet needed)
 python app.py --area mintal           # interactive, processed Mintal graph
-python app.py --area mintal --start mintal_public_market \
-              --dest mintal_national_high_school --hill high --full-path
+python app.py --area mintal --start dunkin_donuts \
+              --dest sports_complex --hill high --full-path
 ```
 
 Any of `--start`, `--dest` or `--hill` that is left out is asked for at a prompt. A
@@ -93,8 +93,8 @@ with scripted answers on the toy network.
 
 ```bash
 python app.py --start lm_S --dest lm_G --hill high --map        # outputs/maps/lm_S_to_lm_G_high.html
-python app.py --area mintal --start mintal_public_market \
-              --dest mintal_national_high_school --hill high --map --open
+python app.py --area mintal --start dunkin_donuts \
+              --dest sports_complex --hill high --map --open
 python app.py ... --map path/to/route.html                       # custom location
 python -m src.map_visualizer serve outputs/maps/<file>.html      # view a saved map
 python -m src.map_visualizer serve                               # browse all saved maps

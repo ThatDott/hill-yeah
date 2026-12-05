@@ -54,7 +54,8 @@ def test_landmark_file_schema():
         assert south <= item["lat"] <= north
     assert len(data["pairs"]["flat_test"]) == 2
     assert all(i in {item["id"] for item in items} for i in data["pairs"]["flat_test"])
-    assert data["flat_area"]["bbox"][0] < data["flat_area"]["bbox"][2]
+    if "flat_area" in data:  # optional: a candidate flat bbox for flat_area_report
+        assert data["flat_area"]["bbox"][0] < data["flat_area"]["bbox"][2]
 
 
 def test_config_and_file_study_area_agree():

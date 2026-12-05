@@ -1,7 +1,6 @@
 """One service call: landmark request -> routes -> features -> expert + baseline ratings.
 
-    result = run_route_service(G, RouteRequest("mintal_public_market",
-                                               "mintal_national_high_school", "high"))
+    result = run_route_service(G, RouteRequest("dunkin_donuts", "sports_complex", "high"))
 
 For the requested hill setting it builds two routes between the snapped landmark nodes:
   * elevation_aware   - custom A* on C = length * (1 + w * max(grade, 0))

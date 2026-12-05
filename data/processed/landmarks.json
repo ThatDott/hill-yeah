@@ -1,11 +1,11 @@
 {
   "description": "Fixed Mintal study area and start/destination landmarks for reproducible route tests. Node IDs are a snapshot; landmarks are always re-resolved against the graph that is actually loaded.",
-  "coordinate_source": "OpenStreetMap-derived place listings found by web search on 2026-11-25",
+  "coordinate_source": "Google Earth placemarks chosen by the project team around the UP Mindanao campus and central Mintal, exported to KML ('170 Elevation Points.kml') on 2026-12-06. google_earth_elevation_m is kept only to cross-check the DEM; routing uses DEM elevations.",
   "node_id_source": {
     "method": "nearest_node() on cached raw graphs from data_loader.ensure_raw_network",
     "status": "snapshot",
     "download_dates": {
-      "running": "2026-11-25"
+      "running": "2026-12-05"
     },
     "queries": {
       "running": {
@@ -14,16 +14,16 @@
         "activity": "running",
         "api": "osmnx.graph_from_point",
         "center": [
-          7.09,
-          125.501
+          7.0866,
+          125.4908
         ],
-        "dist": 1500,
+        "dist": 2650,
         "dist_type": "bbox",
         "bbox": [
-          125.487423,
-          7.076526,
-          125.514577,
-          7.103474
+          125.466812,
+          7.062795,
+          125.514788,
+          7.110405
         ],
         "network_type": "walk",
         "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
@@ -31,22 +31,22 @@
       }
     },
     "node_counts": {
-      "running": 1363
+      "running": 2786
     },
     "note": "Runtime resolution still checks for drift against the loaded graph."
   },
   "study_area": {
     "mintal": {
       "center": [
-        7.09,
-        125.501
+        7.0866,
+        125.4908
       ],
-      "dist_m": 1500,
+      "dist_m": 2650,
       "bbox": [
-        125.487423,
-        7.076526,
-        125.514577,
-        7.103474
+        125.466812,
+        7.062795,
+        125.514788,
+        7.110405
       ],
       "networks": {
         "running": "walk"
@@ -55,140 +55,279 @@
   },
   "landmarks": [
     {
-      "id": "mintal_public_market",
-      "name": "Mintal Public Market",
+      "id": "sports_complex",
+      "name": "Sports Complex",
       "area": "mintal",
-      "lat": 7.09328,
-      "lon": 125.50129,
+      "lat": 7.086246,
+      "lon": 125.472169,
+      "google_earth_elevation_m": 225.2,
       "node_ids": {
-        "running": 13286843064
+        "running": 13670957239
       }
     },
     {
-      "id": "mintal_elementary_school",
-      "name": "Mintal Elementary School",
+      "id": "aquatics_center",
+      "name": "Aquatics Center",
       "area": "mintal",
-      "lat": 7.09377,
-      "lon": 125.50001,
+      "lat": 7.083746,
+      "lon": 125.471323,
+      "google_earth_elevation_m": 225.6,
       "node_ids": {
-        "running": 8634403215
+        "running": 10680172311
       }
     },
     {
-      "id": "nds_nccc_mintal",
-      "name": "NDS NCCC Department Store Mintal",
+      "id": "csm",
+      "name": "CSM",
       "area": "mintal",
-      "lat": 7.09229,
-      "lon": 125.50068,
+      "lat": 7.083662,
+      "lon": 125.477336,
+      "google_earth_elevation_m": 198.3,
       "node_ids": {
-        "running": 1764766738
+        "running": 6346769790
       }
     },
     {
-      "id": "buhangin_community_church",
-      "name": "Buhangin Community Church",
+      "id": "carim",
+      "name": "CARIM",
       "area": "mintal",
-      "lat": 7.09299,
-      "lon": 125.49955,
+      "lat": 7.084484,
+      "lon": 125.479274,
+      "google_earth_elevation_m": 191.0,
       "node_ids": {
-        "running": 13286843027
+        "running": 6346769837
       }
     },
     {
-      "id": "gabbys_garden",
-      "name": "Gabby's Garden",
+      "id": "cultural_center",
+      "name": "Cultural Center",
       "area": "mintal",
-      "lat": 7.09017,
-      "lon": 125.50082,
+      "lat": 7.086625,
+      "lon": 125.481616,
+      "google_earth_elevation_m": 176.3,
       "node_ids": {
-        "running": 1960099006
+        "running": 6346769826
       }
     },
     {
-      "id": "barangay_mintal_center",
-      "name": "Barangay Mintal centre",
+      "id": "som_building",
+      "name": "SOM Building",
       "area": "mintal",
-      "lat": 7.0905,
-      "lon": 125.5019,
+      "lat": 7.087034,
+      "lon": 125.484116,
+      "google_earth_elevation_m": 163.3,
       "node_ids": {
-        "running": 1960099018
+        "running": 11804349073
       }
     },
     {
-      "id": "mintal_senior_high_school",
-      "name": "Mintal Comprehensive High School - Senior High School",
+      "id": "oblation",
+      "name": "Oblation",
       "area": "mintal",
-      "lat": 7.08692,
-      "lon": 125.502671,
+      "lat": 7.085811,
+      "lon": 125.485281,
+      "google_earth_elevation_m": 159.1,
       "node_ids": {
-        "running": 8313796962
+        "running": 8600309880
       }
     },
     {
-      "id": "holy_spirit_hospital",
-      "name": "Holy Spirit Community Hospital",
+      "id": "upmin_entrance",
+      "name": "UPMin Entrance",
       "area": "mintal",
-      "lat": 7.089158,
-      "lon": 125.504817,
+      "lat": 7.086114,
+      "lon": 125.487312,
+      "google_earth_elevation_m": 148.3,
+      "node_ids": {
+        "running": 5285671480
+      }
+    },
+    {
+      "id": "university_library",
+      "name": "University Library",
+      "area": "mintal",
+      "lat": 7.084814,
+      "lon": 125.483902,
+      "google_earth_elevation_m": 168.7,
+      "node_ids": {
+        "running": 6315473735
+      }
+    },
+    {
+      "id": "ebl_dormitory",
+      "name": "EBL Dormitory",
+      "area": "mintal",
+      "lat": 7.084117,
+      "lon": 125.485187,
+      "google_earth_elevation_m": 164.1,
+      "node_ids": {
+        "running": 11804349126
+      }
+    },
+    {
+      "id": "likod_sa_up_center_point",
+      "name": "Likod Sa UP Center Point",
+      "area": "mintal",
+      "lat": 7.08273,
+      "lon": 125.480811,
+      "google_earth_elevation_m": 198.7,
+      "node_ids": {
+        "running": 8440207492
+      }
+    },
+    {
+      "id": "rehab_center",
+      "name": "Rehab Center",
+      "area": "mintal",
+      "lat": 7.081695,
+      "lon": 125.490572,
+      "google_earth_elevation_m": 145.3,
+      "node_ids": {
+        "running": 9526345559
+      }
+    },
+    {
+      "id": "basak_intersection",
+      "name": "Basak Intersection",
+      "area": "mintal",
+      "lat": 7.087864,
+      "lon": 125.496882,
+      "google_earth_elevation_m": 110.9,
+      "node_ids": {
+        "running": 1297455800
+      }
+    },
+    {
+      "id": "holy_spirit",
+      "name": "Holy Spirit",
+      "area": "mintal",
+      "lat": 7.089208,
+      "lon": 125.50494,
+      "google_earth_elevation_m": 106.3,
       "node_ids": {
         "running": 9520955315
       }
     },
     {
-      "id": "revenue_collection_center",
-      "name": "Revenue Collection Center, Mintal",
+      "id": "kenkho_gym",
+      "name": "Kenkho Gym",
       "area": "mintal",
-      "lat": 7.08651,
-      "lon": 125.50746,
+      "lat": 7.09309,
+      "lon": 125.497578,
+      "google_earth_elevation_m": 119.0,
       "node_ids": {
-        "running": 10765441965
+        "running": 1298441344
       }
     },
     {
-      "id": "holy_cross_of_mintal",
-      "name": "Holy Cross of Mintal",
+      "id": "chowking_mintal",
+      "name": "Chowking Mintal",
       "area": "mintal",
-      "lat": 7.088661,
-      "lon": 125.507604,
+      "lat": 7.090669,
+      "lon": 125.50369,
+      "google_earth_elevation_m": 110.8,
       "node_ids": {
-        "running": 12560458323
+        "running": 12016357262
       }
     },
     {
-      "id": "mintal_national_high_school",
-      "name": "Mintal National High School",
+      "id": "minute_burger",
+      "name": "Minute Burger",
       "area": "mintal",
-      "lat": 7.08008,
-      "lon": 125.50727,
+      "lat": 7.09293,
+      "lon": 125.502028,
+      "google_earth_elevation_m": 115.2,
       "node_ids": {
-        "running": 8943080048
+        "running": 685054576
+      }
+    },
+    {
+      "id": "upub",
+      "name": "UPub",
+      "area": "mintal",
+      "lat": 7.089869,
+      "lon": 125.495905,
+      "google_earth_elevation_m": 117.7,
+      "node_ids": {
+        "running": 3210107467
+      }
+    },
+    {
+      "id": "jariols_dormitory",
+      "name": "Jariols Dormitory",
+      "area": "mintal",
+      "lat": 7.090631,
+      "lon": 125.493014,
+      "google_earth_elevation_m": 127.8,
+      "node_ids": {
+        "running": 8606541652
+      }
+    },
+    {
+      "id": "napolcom",
+      "name": "NAPOLCOM",
+      "area": "mintal",
+      "lat": 7.086131,
+      "lon": 125.502779,
+      "google_earth_elevation_m": 101.9,
+      "node_ids": {
+        "running": 5108121002
+      }
+    },
+    {
+      "id": "bureau_of_plant_industry",
+      "name": "Bureau Of Plant Industry",
+      "area": "mintal",
+      "lat": 7.080164,
+      "lon": 125.496763,
+      "google_earth_elevation_m": 116.3,
+      "node_ids": {
+        "running": 1223146282
+      }
+    },
+    {
+      "id": "captain_ball",
+      "name": "Captain Ball",
+      "area": "mintal",
+      "lat": 7.08581,
+      "lon": 125.494361,
+      "google_earth_elevation_m": 123.0,
+      "node_ids": {
+        "running": 10820813555
+      }
+    },
+    {
+      "id": "dunkin_donuts",
+      "name": "Dunkin Donuts",
+      "area": "mintal",
+      "lat": 7.083796,
+      "lon": 125.510226,
+      "google_earth_elevation_m": 96.0,
+      "node_ids": {
+        "running": 2352113409
+      }
+    },
+    {
+      "id": "angels_burger",
+      "name": "Angel's Burger",
+      "area": "mintal",
+      "lat": 7.085542,
+      "lon": 125.507705,
+      "google_earth_elevation_m": 101.6,
+      "node_ids": {
+        "running": 1298055785
       }
     }
   ],
   "pairs": {
     "hilly_demo": [
-      "mintal_public_market",
-      "mintal_national_high_school"
+      "dunkin_donuts",
+      "sports_complex"
     ],
     "flat_test": [
-      "gabbys_garden",
-      "mintal_public_market"
+      "minute_burger",
+      "upub"
     ]
   },
-  "flat_area": {
-    "name": "Central Mintal lowland",
-    "center": [
-      7.09173,
-      125.50106
-    ],
-    "bbox": [
-      125.4995,
-      7.0895,
-      125.5025,
-      7.0945
-    ],
-    "criterion": "every preprocessed edge with both endpoints inside the bbox has abs(grade) <= 0.02",
-    "verified": false,
-    "note": "Candidate flat section; numeric verification requires the processed graph built with the DEM pipeline."
-  }
+  "pairs_note": "Chosen from the rebuilt graph (2026-12-06): hilly_demo climbs 168 m over 6.2 km (rated Hard); flat_test is 1.1 km with 5-7 m of climb and at most 1.5% grade."
 }

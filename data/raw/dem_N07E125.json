@@ -3,10 +3,10 @@
   "tile": "N07E125",
   "source": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N07/N07E125.hgt.gz",
   "compiler": "Mapzen Terrain Tiles (Tilezen), SRTM-derived",
-  "downloaded_on": "2026-11-25",
+  "downloaded_on": "2026-12-05",
   "file": "dem_N07E125.tif",
   "sha256_gz": "2bc8cdbbd5f2b6089754eb86dfe212b03b50f04c83dff9c0a9fe0550110e893e",
-  "sha256_tif": "b57ba4193a201c075b5c3868f65d92b07b761c3e77e93b768388e335294aef6e",
+  "sha256_tif": "afee5492192ba2f5e77a7bf5ed2ad9fa49d6559bf16ee6cfa20c48356ab8c49c",
   "hgt_bytes": 25934402,
   "grid_shape": [
     3601,

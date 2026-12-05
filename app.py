@@ -2,8 +2,8 @@
 
     python app.py                         # interactive, toy network (no internet needed)
     python app.py --area mintal           # interactive, processed Mintal graph
-    python app.py --area mintal --start mintal_public_market \\
-                  --dest mintal_national_high_school --hill high
+    python app.py --area mintal --start dunkin_donuts \\
+                  --dest sports_complex --hill high
     python app.py --map --open            # also save an HTML map and serve it on localhost
 
 Any choice not given as a flag is asked for interactively. Exit codes: 0 success,
