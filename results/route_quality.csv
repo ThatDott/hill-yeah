@@ -1,0 +1,22 @@
+case,route,hill,w,same_path,shortest_km,aware_km,extra_distance_pct,shortest_gain_m,aware_gain_m,gain_saved_m,shortest_max_grade,aware_max_grade,shortest_rating,aware_rating
+N1,minute_burger -> upub,distance_only,0.0,True,0.9386,0.9386,0.0,8.0,8.0,0.0,0.012,0.012,1.1 Easy,1.1 Easy
+N1,minute_burger -> upub,low,1.0,True,0.9386,0.9386,0.0,8.0,8.0,0.0,0.012,0.012,1.1 Easy,1.1 Easy
+N1,minute_burger -> upub,high,5.0,True,0.9386,0.9386,0.0,8.0,8.0,0.0,0.012,0.012,1.1 Easy,1.1 Easy
+N2,dunkin_donuts -> sports_complex,distance_only,0.0,True,4.9282,4.9282,0.0,155.8,155.8,0.0,0.0783,0.0783,2.8 Moderate,2.8 Moderate
+N2,dunkin_donuts -> sports_complex,low,1.0,True,4.9282,4.9282,0.0,155.8,155.8,0.0,0.0783,0.0783,2.8 Moderate,2.8 Moderate
+N2,dunkin_donuts -> sports_complex,high,5.0,True,4.9282,4.9282,0.0,155.8,155.8,0.0,0.0783,0.0783,2.8 Moderate,2.8 Moderate
+N3,coastal_road_bago_aplaya -> lipadas_river,distance_only,0.0,True,13.312,13.312,0.0,381.0,381.0,0.0,0.062,0.062,4.2 Very Hard,4.2 Very Hard
+N3,coastal_road_bago_aplaya -> lipadas_river,low,1.0,True,13.312,13.312,0.0,381.0,381.0,0.0,0.062,0.062,4.2 Very Hard,4.2 Very Hard
+N3,coastal_road_bago_aplaya -> lipadas_river,high,5.0,False,13.312,13.3207,0.07,381.0,378.0,3.0,0.062,0.062,4.2 Very Hard,4.2 Very Hard
+N4,lipadas_river -> coastal_road_bago_aplaya,distance_only,0.0,True,13.312,13.312,0.0,59.0,59.0,0.0,0.0271,0.0271,3.7 Hard,3.7 Hard
+N4,lipadas_river -> coastal_road_bago_aplaya,low,1.0,True,13.312,13.312,0.0,59.0,59.0,0.0,0.0271,0.0271,3.7 Hard,3.7 Hard
+N4,lipadas_river -> coastal_road_bago_aplaya,high,5.0,False,13.312,13.3207,0.07,59.0,56.0,3.0,0.0271,0.0271,3.7 Hard,3.7 Hard
+N5,hill_avoid_start -> rehab_center,distance_only,0.0,True,6.0537,6.0537,0.0,149.0,149.0,0.0,0.082,0.082,3.2 Hard,3.2 Hard
+N5,hill_avoid_start -> rehab_center,low,1.0,True,6.0537,6.0537,0.0,149.0,149.0,0.0,0.082,0.082,3.2 Hard,3.2 Hard
+N5,hill_avoid_start -> rehab_center,high,5.0,False,6.0537,6.108,0.9,149.0,128.0,21.0,0.082,0.0502,3.2 Hard,2.9 Moderate
+N8,lipadas_river -> ebl_dormitory,distance_only,0.0,True,4.9604,4.9604,0.0,7.0,7.0,0.0,0.0158,0.0158,1.9 Easy,1.9 Easy
+N8,lipadas_river -> ebl_dormitory,low,1.0,True,4.9604,4.9604,0.0,7.0,7.0,0.0,0.0158,0.0158,1.9 Easy,1.9 Easy
+N8,lipadas_river -> ebl_dormitory,high,5.0,False,4.9604,4.9614,0.02,7.0,6.0,1.0,0.0158,0.0158,1.9 Easy,1.9 Easy
+E2,csm -> carim,distance_only,0.0,True,0.1948,0.1948,0.0,2.0,2.0,0.0,0.0,0.0,1.0 Easy,1.0 Easy
+E2,csm -> carim,low,1.0,True,0.1948,0.1948,0.0,2.0,2.0,0.0,0.0,0.0,1.0 Easy,1.0 Easy
+E2,csm -> carim,high,5.0,True,0.1948,0.1948,0.0,2.0,2.0,0.0,0.0,0.0,1.0 Easy,1.0 Easy
