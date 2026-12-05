@@ -147,7 +147,9 @@ Mintal (about 100–130 m) to the Bago Aplaya coast (south-east, about 10 m).
 
 `data/processed/landmarks.json` records 26 landmarks the team placed in Google Earth
 (exported to KML on 2026-12-06): 11 on the UP Mindanao campus, 13 around Mintal, Lipadas
-River and Coastal Road Bago Aplaya. Each keeps its Google Earth elevation
+River and Coastal Road Bago Aplaya. A 27th, `hill_avoid_start` ("Road point south of Rehab
+Center"), is a road node picked by a route search for Phase 5: from there to Rehab Center
+the `high` setting takes a mostly different road (see `hill_avoid_demo`). Each keeps its Google Earth elevation
 (`google_earth_elevation_m`) as a cross-check only: the DEM agrees within 13 m at every
 landmark (mean +2.5 m). Routing uses DEM elevations.
 
@@ -156,13 +158,14 @@ them, Coastal Road Bago Aplaya snapped 219 m inland (the coastal path near it wa
 connected to the rest of the network and was dropped), and Dunkin Donuts sat beside
 Davao-Bukidnon Road with only a long detour to reach it.
 
-Three named pairs were chosen from the rebuilt graph:
+Four named pairs were chosen from the rebuilt graph:
 
 | Pair | Route | Distance | Climb | Rating |
 |---|---|---|---|---|
 | `hilly_demo` | Dunkin Donuts → Sports Complex | 4.9 km | 156 m | 2.8 Moderate (baseline 1.9) |
 | `flat_test` | Minute Burger → UPub | 0.9 km | 8 m (max grade 1.2%) | 1.1 Easy |
 | `coast_to_hills` | Coastal Road Bago Aplaya → Lipadas River | 13.3 km | 381 m | 4.2 Very Hard (reverse: 59 m, 3.7 Hard) |
+| `hill_avoid_demo` | Road point south of Rehab Center → Rehab Center | 6.05 km (6.11 km with `high`) | 149 m (128 m with `high`) | 3.2 Hard (2.9 Moderate with `high`) |
 
 The optional `flat_area` bbox was removed: the earlier candidate did not meet its own
 grade limit, and `flat_test` is the verified flat case. `flat_area_report()` returns
