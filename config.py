@@ -17,21 +17,19 @@ FLAT_GRADE_LIMIT = 0.02
 
 RAW_CACHE_SCHEMA = 1
 RAW_GRAPH_SUFFIX = "_raw.graphml"
+TILE_OVERLAP_M = 300  # neighbouring download tiles overlap so roads across the seam connect
 RAW_METADATA_SUFFIX = "_raw.json"
 
-# Study areas. Start with Mintal only; add the others once routing works end to end.
-# center = (lat, lon); dist = radius in metres around the centre.
-# TODO(both): confirm the centre points on a map before downloading.
+# Study areas, downloaded as a (west, south, east, north) bounding box in degrees.
 STUDY_AREAS = {
-    # Covers the UP Mindanao campus and central Mintal: the team's 24 Google Earth points
-    # (data/processed/landmarks.json) plus about 500 m of margin.
+    # From Lipadas River (west, ~335 m) through the UP Mindanao campus and central Mintal
+    # down to the Bago Aplaya coast (south-east, ~4 m): the team's 26 Google Earth points
+    # (data/processed/landmarks.json) plus 500 m of margin.
     "mintal": {
-        "center": (7.0866, 125.4908),
-        "dist": 2650,
-        "bbox": (125.466812, 7.062795, 125.514788, 7.110405),
+        "bbox": (125.440624, 7.035581, 125.540935, 7.097582),
+        # Downloaded as west/east halves: the whole box timed out on the public server.
+        "tiles": 2,
     },
-    # "catalunan_grande": {"center": (..., ...), "dist": 1500},
-    # "coastal_road": {"center": (..., ...), "dist": 1500},
 }
 
 # One OSM network per activity. Only running is supported: runners can use footpaths
