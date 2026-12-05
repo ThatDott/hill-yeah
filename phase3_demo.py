@@ -27,7 +27,7 @@ from src.route_analyzer import RouteFeatures, analyze_route
 ILLUSTRATIVE_ROUTES = [
     ("Flat 1 km loop", RouteFeatures("running", 1.0, 9, 0.02, 0.0)),
     ("Rolling 4 km", RouteFeatures("running", 4.0, 40, 0.05, 0.02)),
-    ("Long gradual 8 km", RouteFeatures("running", 8.0, 50, 0.03, 0.0)),
+    ("Long gradual 12 km", RouteFeatures("running", 12.0, 50, 0.03, 0.0)),
     ("Short steep 2 km hill", RouteFeatures("running", 2.0, 120, 0.10, 0.30)),
     ("Mountain 12 km", RouteFeatures("running", 12.0, 200, 0.12, 0.25)),
 ]

@@ -71,8 +71,8 @@ def test_rule_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
-@pytest.mark.parametrize("km,expected", [(2.9, []), (3.0, ["R1a"]), (6.0, ["R1b"]),
-                                         (10.0, ["R1c"]), (42.0, ["R1c"])])
+@pytest.mark.parametrize("km,expected", [(4.9, []), (5.0, ["R1a"]), (10.0, ["R1b"]),
+                                         (21.1, ["R1c"]), (42.2, ["R1c"])])
 def test_distance_tiers_are_exclusive(km, expected):
     assert fired_ids(route(km=km)) == expected
 
@@ -87,7 +87,7 @@ def test_severe_climb_chains_r5():
 
 
 def test_long_hilly_route_chains_r6():
-    ids = fired_ids(route(km=8.0, gain=50, grade=0.03, share=0.0))
+    ids = fired_ids(route(km=12.0, gain=50, grade=0.03, share=0.0))
     assert ids == ["R1b", "R2a", "R6"]
 
 
@@ -126,16 +126,16 @@ def test_expert_never_rates_below_baseline(km, gain, grade, share):
 
 def test_explanation_shows_distance_base():
     result = score_route(route(km=1.0), [])
-    assert (result.score, result.category) == (1.3, "Easy")
-    assert "Distance base: 1.33" in result.explanation
+    assert (result.score, result.category) == (1.2, "Easy")
+    assert "Distance base: 1.20" in result.explanation
 
 
 def test_climbing_group_is_capped():
-    # Distance base 1.67 + climbing points 1.0 + 1.0 + 0.5 + 0.5 = 3.0, capped to 2.0.
+    # Distance base 1.4 + climbing points 0.5 + 0.5 + 0.25 + 0.25 = 1.5, capped to 1.0.
     result = rate(route(km=2.0, gain=120, grade=0.10, share=0.30))
-    assert result.score == 3.6
-    assert result.category == "Hard"
-    assert "capped: climbing limit 2" in result.explanation
+    assert result.score == 2.4
+    assert result.category == "Moderate"
+    assert "capped: climbing limit 1" in result.explanation
 
 
 def test_hardest_possible_route_scores_exactly_five():
@@ -145,9 +145,9 @@ def test_hardest_possible_route_scores_exactly_five():
 
 
 @pytest.mark.parametrize("features,score,category", [
-    (route(km=1.0, gain=9), 1.3, "Easy"),                          # typical Mintal route
-    (route(km=4.0, gain=40, grade=0.05), 3.3, "Hard"),             # 2.33 + R2a + R3a
-    (route(km=8.0, gain=50, grade=0.03), 4.5, "Very Hard"),        # 3.5 + R2a + R6
+    (route(km=1.0, gain=9), 1.2, "Easy"),                          # typical campus route
+    (route(km=4.0, gain=40, grade=0.05), 2.3, "Moderate"),         # 1.8 + R2a + R3a
+    (route(km=12.0, gain=50, grade=0.03), 3.6, "Hard"),            # 3.18 + R2a + R6
 ])
 def test_sample_routes(features, score, category):
     result = rate(features)
@@ -155,6 +155,6 @@ def test_sample_routes(features, score, category):
 
 
 def test_explanation_references_every_fired_rule():
-    result = rate(route(km=8.0, gain=50, grade=0.03))
+    result = rate(route(km=12.0, gain=50, grade=0.03))
     for rule_id in result.fired_rule_ids:
         assert f"{rule_id}:" in result.explanation

@@ -89,8 +89,8 @@ noise.
 | Name | What it does |
 |---|---|
 | `THRESHOLDS` | Tier bounds for each feature, e.g. distance `moderate: 3.0, long: 6.0, very_long: 10.0`. The one place to tune the rules. |
-| `DISTANCE_SCALE`, `distance_score(km)` | Score from distance alone: 0 km → 1.0, 3 → 2.0, 6 → 3.0, 10 → 4.0, 15 → 5.0, interpolated in between. Both the expert system and the baseline start from it. |
-| `GROUP_CAPS` | Maximum rule points per factor group: `climbing` 2.0, `endurance` 0.5. |
+| `DISTANCE_SCALE`, `distance_score(km)` | Score from distance alone, anchored at race distances: 0 km → 1.0, 5K → 2.0, 10K → 3.0, half marathon (21.1 km) → 4.0, marathon (42.2 km) → 5.0, interpolated in between. Both the expert system and the baseline start from it. |
+| `GROUP_CAPS` | Maximum rule points per factor group: `climbing` 1.0, `endurance` 0.25. |
 | `Rule` | Dataclass: `id`, `activity`, `condition` (facts → bool), `asserts` (facts it adds), `contribution` (points), `group`, `explanation`. |
 | `_band(feature, low, high)` | Builds a condition that is true when `low ≤ facts[feature] < high`. Every tiered rule uses it, so the tiers can never overlap. |
 | `build_rules(thresholds)` | Creates the 11 rules from a thresholds dict, so experiments can try different thresholds without editing the rules. |
@@ -107,10 +107,10 @@ noise.
 | R4a–b steep share → `steep_level` | |
 
 **How double counting is avoided:**
-- **Within a feature:** the tiers don't overlap, so an 8 km route fires R1b only, never
+- **Within a feature:** the tiers don't overlap, so a 12 km route fires R1b only, never
   R1a as well.
 - **Across features:** elevation gain, sustained grade and steep share all measure
-  "hills", so they share the `climbing` group and the scorer stops adding hill points at 2.0.
+  "hills", so they share the `climbing` group and the scorer stops adding hill points at 1.0.
 
 ---
 
@@ -159,38 +159,39 @@ jump to Moderate. Truncating keeps a score in the category its value actually fa
 
 ## Worked examples
 
-**A long, gently climbing route:** 8 km, 50 m gain, 3% max sustained grade, 0% steep.
+**A long, gently climbing route:** 12 km, 50 m gain, 3% max sustained grade, 0% steep.
 
 | Cycle | Fires | Asserts |
 |---|---|---|
-| 1 | R1b (6 ≤ 8 < 10 km), R2a (30 ≤ 50 < 75 m) | `distance_level = long`, `gain_level = moderate` |
+| 1 | R1b (10 ≤ 12 < 21.1 km), R2a (30 ≤ 50 < 75 m) | `distance_level = long`, `gain_level = moderate` |
 | 2 | R6 (long + moderate gain) | `endurance_demand = high` |
 | 3 | nothing → stop | |
 
 ```
-Very Hard (4.5/5) - 8.00 km, 50 m gain, max sustained grade 3.0%, 0% steep.
-- Distance base: 3.50 for 8.00 km (same scale as the distance-only baseline)
-- R1b: Long distance (6-10 km)
-- R2a: Moderate elevation gain (30-75 m) (+0.5)
-- R6: High endurance demand: a long route that also climbs (+0.5)
+Hard (3.6/5) - 12.00 km, 50 m gain, max sustained grade 3.0%, 0% steep.
+- Distance base: 3.18 for 12.00 km (same scale as the distance-only baseline)
+- R1b: Long distance (10-21.1 km)
+- R2a: Moderate elevation gain (30-75 m) (+0.25)
+- R6: High endurance demand: a long route that also climbs (+0.25)
 ```
 
-The baseline gives `Hard (3.5/5)` from distance alone; the climb adds 1.0 on top.
+The baseline gives `Hard (3.1/5)` from distance alone; the climb adds 0.5 on top.
 
 **A short, very steep route:** 2 km, 120 m gain, 10% sustained grade, 30% steep.
 
 ```
-Hard (3.6/5) - 2.00 km, 120 m gain, max sustained grade 10.0%, 30% steep.
-- Distance base: 1.67 for 2.00 km (same scale as the distance-only baseline)
-- R2b: High elevation gain (>= 75 m) (+1)
-- R3b: Steep sustained climb (>= 8% grade) (+1)
-- R4b: Many steep sections (>= 15% of the route) (+0) [capped: climbing limit 2]
-- R5: Severe climbing: high total gain on a steep sustained grade (+0) [capped: climbing limit 2]
+Moderate (2.4/5) - 2.00 km, 120 m gain, max sustained grade 10.0%, 30% steep.
+- Distance base: 1.40 for 2.00 km (same scale as the distance-only baseline)
+- R2b: High elevation gain (>= 75 m) (+0.5)
+- R3b: Steep sustained climb (>= 8% grade) (+0.5)
+- R4b: Many steep sections (>= 15% of the route) (+0) [capped: climbing limit 1]
+- R5: Severe climbing: high total gain on a steep sustained grade (+0) [capped: climbing limit 1]
 ```
 
-R2b and R3b already use the full 2.0 climbing cap, so R4b and R5 still fire and appear in
-the explanation but add nothing. The baseline sees only 2 km and rates it **Easy**, which
-is exactly the kind of gap the expert system exists to catch.
+R2b and R3b already use the full 1.0 climbing cap, so R4b and R5 still fire and appear in
+the explanation but add nothing. The baseline sees only 2 km and rates it **Easy (1.4)**;
+the expert system lifts it a full category to **Moderate**, which is exactly the kind of
+gap it exists to catch.
 
 ## Tests
 
