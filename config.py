@@ -39,7 +39,7 @@ NETWORK_TYPE = {"running": "walk"}
 RUNNING_CUSTOM_FILTER = (
     '["highway"~"^(footway|path|pedestrian|steps|residential|living_street|'
     'unclassified|service|road|track|cycleway|tertiary|tertiary_link|'
-    'secondary|secondary_link|primary|primary_link)$"]'
+    'secondary|secondary_link|primary|primary_link|trunk|trunk_link)$"]'
 )
 CUSTOM_FILTERS = {"running": RUNNING_CUSTOM_FILTER}
 

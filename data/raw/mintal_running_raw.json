@@ -30,10 +30,10 @@
       ]
     ],
     "network_type": "walk",
-    "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
+    "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|trunk|trunk_link)$\"]",
     "simplify": true
   },
-  "query_description": "api=osmnx.graph_from_bbox bbox=[125.440624, 7.035581, 125.540935, 7.097582] tiles=2 network_type=walk custom_filter='[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]' simplify=True",
+  "query_description": "api=osmnx.graph_from_bbox bbox=[125.440624, 7.035581, 125.540935, 7.097582] tiles=2 network_type=walk custom_filter='[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|trunk|trunk_link)$\"]' simplify=True",
   "study_area": {
     "bbox": [
       125.440624,
@@ -43,13 +43,13 @@
     ]
   },
   "graph_file": "mintal_running_raw.graphml",
-  "node_count": 6307,
-  "edge_count": 16588,
+  "node_count": 7310,
+  "edge_count": 19324,
   "validation": {
     "area": "mintal",
     "activity": "running",
-    "nodes": 6307,
-    "edges": 16588,
+    "nodes": 7310,
+    "edges": 19324,
     "has_nodes": true,
     "has_edges": true,
     "landmarks": {
@@ -57,11 +57,15 @@
       "activity": "running",
       "landmark_count": 26,
       "count_ok": true,
-      "max_snap_distance_m": 218.60002927400902,
+      "max_snap_distance_m": 98.34885402002506,
       "snap_ok": true,
       "invalid_snapshot_ids": [],
-      "drifted_ids": [],
-      "pending_snapshot_ids": 2,
+      "drifted_ids": [
+        "minute_burger",
+        "dunkin_donuts",
+        "coastal_road_bago_aplaya"
+      ],
+      "pending_snapshot_ids": 0,
       "flat_pair_present": true,
       "flat_pair_nodes_valid": true,
       "ok": true

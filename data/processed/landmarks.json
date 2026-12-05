@@ -34,12 +34,12 @@
           ]
         ],
         "network_type": "walk",
-        "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
+        "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|trunk|trunk_link)$\"]",
         "simplify": true
       }
     },
     "node_counts": {
-      "running": 6307
+      "running": 7310
     },
     "note": "Runtime resolution still checks for drift against the loaded graph."
   },
@@ -241,7 +241,7 @@
       "lon": 125.502028,
       "google_earth_elevation_m": 115.2,
       "node_ids": {
-        "running": 685054576
+        "running": 13651403059
       }
     },
     {
@@ -307,7 +307,7 @@
       "lon": 125.510226,
       "google_earth_elevation_m": 96.0,
       "node_ids": {
-        "running": 2352113409
+        "running": 5108120987
       }
     },
     {
@@ -340,7 +340,7 @@
       "lon": 125.536409,
       "google_earth_elevation_m": 3.5,
       "node_ids": {
-        "running": 13680963445
+        "running": 9084127575
       }
     }
   ],
@@ -358,5 +358,5 @@
       "lipadas_river"
     ]
   },
-  "pairs_note": "Chosen from the rebuilt graph (2026-12-06): hilly_demo climbs 168 m over 6.2 km (Hard); flat_test is 1.1 km with 5-7 m of climb and at most 1.5% grade; coast_to_hills climbs 381 m over 13.1 km (Very Hard, and Hard in reverse)."
+  "pairs_note": "Chosen from the rebuilt graph (2026-12-06, trunk roads included): hilly_demo climbs 156 m over 4.9 km (2.8 Moderate, baseline 1.9); flat_test is 0.9 km with 5-8 m of climb and at most 1.2% grade; coast_to_hills climbs 381 m over 13.3 km (Very Hard, and Hard in reverse)."
 }

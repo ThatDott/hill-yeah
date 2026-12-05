@@ -87,16 +87,16 @@ unknown node, wrong graph type, or invalid edge cost raises `ValueError`.
 `osmnx.graph_from_bbox` on the box `(125.440624, 7.035581, 125.540935, 7.097582)`
 (west, south, east, north), with `network_type="walk"` and the running
 highway filter from `config.CUSTOM_FILTERS` (footpaths, paths, pedestrian and
-residential roads, local connectors, and major roads up to `primary`; `trunk` roads
-are excluded).
+residential roads, local connectors, and major roads up to `trunk`, so MacArthur
+Highway and Davao-Bukidnon Road are included; there are no motorways in the area).
 
 The whole box timed out on the public Overpass server, so `config.STUDY_AREAS["mintal"]`
 sets `"tiles": 2`: `split_bbox()` cuts the box into west and east strips that overlap by
 `config.TILE_OVERLAP_M` (300 m). Each strip is downloaded unsimplified, the strips are
 joined on their shared OSM node ids (`networkx.compose_all`), and the result is simplified
 once and reduced to its largest connected component. The overlap means a road crossing the
-seam is downloaded whole, so it joins up instead of being cut (52 edges cross the seam,
-and the graph is one connected component). The tile boxes are recorded in the sidecar's
+seam is downloaded whole, so it joins up instead of being cut (the graph is one connected
+component). The tile boxes are recorded in the sidecar's
 `query.tiles`.
 Running is the only supported activity.
 
@@ -151,17 +151,18 @@ River and Coastal Road Bago Aplaya. Each keeps its Google Earth elevation
 (`google_earth_elevation_m`) as a cross-check only: the DEM agrees within 13 m at every
 landmark (mean +2.5 m). Routing uses DEM elevations.
 
-Coastal Road Bago Aplaya snaps 219 m away, to a residential street inland (the limit is
-250 m). The coastal road itself is most likely tagged `trunk` in OSM, which the running
-filter excludes.
+Every landmark snaps within 98 m of a road. Including `trunk` roads matters here: without
+them, Coastal Road Bago Aplaya snapped 219 m inland (the coastal path near it was not
+connected to the rest of the network and was dropped), and Dunkin Donuts sat beside
+Davao-Bukidnon Road with only a long detour to reach it.
 
 Three named pairs were chosen from the rebuilt graph:
 
 | Pair | Route | Distance | Climb | Rating |
 |---|---|---|---|---|
-| `hilly_demo` | Dunkin Donuts → Sports Complex | 6.2 km | 168 m | 3.1 Hard |
-| `flat_test` | Minute Burger → UPub | 1.1 km | 7 m (max grade 1.5%) | Easy |
-| `coast_to_hills` | Coastal Road Bago Aplaya → Lipadas River | 13.1 km | 381 m | 4.2 Very Hard (reverse: 50 m, 3.7 Hard) |
+| `hilly_demo` | Dunkin Donuts → Sports Complex | 4.9 km | 156 m | 2.8 Moderate (baseline 1.9) |
+| `flat_test` | Minute Burger → UPub | 0.9 km | 8 m (max grade 1.2%) | 1.1 Easy |
+| `coast_to_hills` | Coastal Road Bago Aplaya → Lipadas River | 13.3 km | 381 m | 4.2 Very Hard (reverse: 59 m, 3.7 Hard) |
 
 The optional `flat_area` bbox was removed: the earlier candidate did not meet its own
 grade limit, and `flat_test` is the verified flat case. `flat_area_report()` returns

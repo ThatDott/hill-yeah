@@ -81,12 +81,12 @@ from the same score, the difference between the two ratings is exactly the hill 
 
 ## Behaviour on Mintal (Lipadas River to the coast, 650 landmark pairs)
 
-Routes run 0.2–13.1 km (median 2.3 km). With `distance_only`, the expert system rates
-431 Easy / 169 Moderate / 46 Hard / 4 Very Hard. The hardest real route is
-Coastal Road Bago Aplaya → Lipadas River: 13.1 km and 381 m of climb, 4.2 Very Hard,
-where the distance-only baseline gives 3.2 Hard. Inside the campus–Mintal core,
-Dunkin Donuts → Sports Complex (6.2 km, 168 m) rates 3.1 Hard. Direction matters: going
+With `distance_only`, the expert system rates 459 Easy / 142 Moderate / 46 Hard /
+3 Very Hard. The hardest real route is Coastal Road Bago Aplaya → Lipadas River: 13.3 km
+and 381 m of climb, 4.2 Very Hard, where the distance-only baseline gives 3.2 Hard.
+Inside the campus–Mintal core, Dunkin Donuts → Sports Complex (4.9 km, 156 m) rates
+2.8 Moderate against a baseline of 1.9. Direction matters: going
 uphill to the campus rates up to a category higher than coming back down
 (Oblation → Sports Complex 2.2 Moderate, the reverse 1.3 Easy). The expert system is never
 below the baseline. The reverse of the coast route (3.7 Hard) shows direction at
-scale: the same 13.1 km is Very Hard uphill and Hard downhill.
+scale: the same 13.3 km is Very Hard uphill and Hard downhill.
