@@ -2,6 +2,7 @@
 import csv
 import json
 import math
+import random
 
 import pytest
 
@@ -11,6 +12,9 @@ from src.evaluation import ALGORITHMS, all_pairs, compare_pair, landmark_pairs
 from src.cost_function import make_cost_fn
 
 PENALTIES = list(config.HILL_WEIGHTS.items())
+# Mintal pairs checked per hill setting in the test suite. The full set is checked by
+# `python -m src.evaluation optimality`, which writes results/.
+MINTAL_SAMPLE = 100
 
 
 def _assert_valid_path(G, path, s, t):
@@ -57,7 +61,10 @@ def test_mintal_landmark_pairs_cover_named_pairs(mintal):
 @pytest.mark.parametrize("penalty,w", PENALTIES)
 def test_all_algorithms_agree_on_mintal_landmark_pairs(mintal, penalty, w):
     activity, G, pairs = mintal
-    for s, t, label in pairs:
+    named = [p for p in pairs if p[2]]
+    others = [p for p in pairs if not p[2]]
+    sample = random.Random(config.RANDOM_SEED).sample(others, min(MINTAL_SAMPLE, len(others)))
+    for s, t, label in named + sample:
         row = compare_pair(G, s, t, w, repeats=1, graph=f"mintal_{activity}", penalty=penalty)
         assert row["costs_equal"], row
         assert row["expanded_astar"] <= row["expanded_astar_h0"], (s, t, label, w)
