@@ -10,7 +10,7 @@ Data sources, cache schemas, DEM processing, hill-penalty settings, routing base
 | Processed road network | Raw graph plus DEM elevations and edge grades | `data/processed/<area>_<activity>.graphml` |
 | Elevation | Mapzen Terrain Tiles / Tilezen Skadi tile N07E125, SRTM-derived 1 arc-second grid; provenance and download date in the JSON sidecar | `data/raw/dem_N07E125.tif` (not committed) |
 | Toy network | hand-built, fictional roads near Mintal | `data/toy/toy_mintal.json` |
-| Landmarks | 24 Google Earth placemarks chosen by the team (UP Mindanao campus and central Mintal) + nearest-node snapshot | `data/processed/landmarks.json` |
+| Landmarks | 26 Google Earth placemarks chosen by the team (Lipadas River, UP Mindanao campus, central Mintal, Bago Aplaya coast) + nearest-node snapshot | `data/processed/landmarks.json` |
 
 ## Processed and toy data schema
 
@@ -84,11 +84,20 @@ unknown node, wrong graph type, or invalid edge cost raises `ValueError`.
 ## Raw OSM cache
 
 `python -m src.data_loader mintal running --raw-only` calls
-`osmnx.graph_from_point` with `center=(7.0866, 125.4908)`, `dist=2650`,
-`dist_type="bbox"`, `network_type="walk"`, `simplify=True`, and the running
+`osmnx.graph_from_bbox` on the box `(125.440624, 7.035581, 125.540935, 7.097582)`
+(west, south, east, north), with `network_type="walk"` and the running
 highway filter from `config.CUSTOM_FILTERS` (footpaths, paths, pedestrian and
-residential roads, local connectors, and major roads with walkable ways). The
-equivalent boundary is `(125.466812, 7.062795, 125.514788, 7.110405)`.
+residential roads, local connectors, and major roads up to `primary`; `trunk` roads
+are excluded).
+
+The whole box timed out on the public Overpass server, so `config.STUDY_AREAS["mintal"]`
+sets `"tiles": 2`: `split_bbox()` cuts the box into west and east strips that overlap by
+`config.TILE_OVERLAP_M` (300 m). Each strip is downloaded unsimplified, the strips are
+joined on their shared OSM node ids (`networkx.compose_all`), and the result is simplified
+once and reduced to its largest connected component. The overlap means a road crossing the
+seam is downloaded whole, so it joins up instead of being cut (52 edges cross the seam,
+and the graph is one connected component). The tile boxes are recorded in the sidecar's
+`query.tiles`.
 Running is the only supported activity.
 
 The GraphML file is the raw cache; the JSON sidecar records the exact query,
@@ -132,22 +141,27 @@ the DEM. `load_processed()` restores numeric/boolean attribute types on load.
 
 ## Study area and landmarks
 
-`config.STUDY_AREAS["mintal"]` fixes the area as a square reaching 2650 m from
-(7.0866, 125.4908); its `bbox` is the equivalent `(west, south, east, north)` box. It
-covers the UP Mindanao campus (about 150–235 m elevation) and central Mintal (about
-100–130 m), so routes between them climb up to about 170 m.
+`config.STUDY_AREAS["mintal"]` fixes the area as an 11.1 × 6.9 km box from Lipadas
+River (west, about 335 m) through the UP Mindanao campus (about 150–235 m) and central
+Mintal (about 100–130 m) to the Bago Aplaya coast (south-east, about 10 m).
 
-`data/processed/landmarks.json` records 24 landmarks the team placed in Google Earth
-(exported to KML on 2026-12-06): 11 on the UP Mindanao campus and 13 around Mintal. Each
-keeps its Google Earth elevation (`google_earth_elevation_m`) as a cross-check only:
-the DEM agrees within 13 m at every landmark (mean +2.3 m). Routing uses DEM elevations.
+`data/processed/landmarks.json` records 26 landmarks the team placed in Google Earth
+(exported to KML on 2026-12-06): 11 on the UP Mindanao campus, 13 around Mintal, Lipadas
+River and Coastal Road Bago Aplaya. Each keeps its Google Earth elevation
+(`google_earth_elevation_m`) as a cross-check only: the DEM agrees within 13 m at every
+landmark (mean +2.5 m). Routing uses DEM elevations.
 
-Two named pairs were chosen from the rebuilt graph:
+Coastal Road Bago Aplaya snaps 219 m away, to a residential street inland (the limit is
+250 m). The coastal road itself is most likely tagged `trunk` in OSM, which the running
+filter excludes.
+
+Three named pairs were chosen from the rebuilt graph:
 
 | Pair | Route | Distance | Climb | Rating |
 |---|---|---|---|---|
 | `hilly_demo` | Dunkin Donuts → Sports Complex | 6.2 km | 168 m | 3.1 Hard |
 | `flat_test` | Minute Burger → UPub | 1.1 km | 7 m (max grade 1.5%) | Easy |
+| `coast_to_hills` | Coastal Road Bago Aplaya → Lipadas River | 13.1 km | 381 m | 4.2 Very Hard (reverse: 50 m, 3.7 Hard) |
 
 The optional `flat_area` bbox was removed: the earlier candidate did not meet its own
 grade limit, and `flat_test` is the verified flat case. `flat_area_report()` returns

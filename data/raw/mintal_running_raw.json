@@ -8,57 +8,60 @@
     "schema_version": 1,
     "area": "mintal",
     "activity": "running",
-    "api": "osmnx.graph_from_point",
-    "center": [
-      7.0866,
-      125.4908
-    ],
-    "dist": 2650,
-    "dist_type": "bbox",
+    "api": "osmnx.graph_from_bbox",
     "bbox": [
-      125.466812,
-      7.062795,
-      125.514788,
-      7.110405
+      125.440624,
+      7.035581,
+      125.540935,
+      7.097582
+    ],
+    "tiles": [
+      [
+        125.440624,
+        7.035581,
+        125.492137,
+        7.097582
+      ],
+      [
+        125.489422,
+        7.035581,
+        125.540935,
+        7.097582
+      ]
     ],
     "network_type": "walk",
     "custom_filter": "[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]",
     "simplify": true
   },
-  "query_description": "api=osmnx.graph_from_point center=[7.0866, 125.4908] dist=2650m dist_type=bbox bbox=[125.466812, 7.062795, 125.514788, 7.110405] network_type=walk custom_filter='[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]' simplify=True",
+  "query_description": "api=osmnx.graph_from_bbox bbox=[125.440624, 7.035581, 125.540935, 7.097582] tiles=2 network_type=walk custom_filter='[\"highway\"~\"^(footway|path|pedestrian|steps|residential|living_street|unclassified|service|road|track|cycleway|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link)$\"]' simplify=True",
   "study_area": {
-    "center": [
-      7.0866,
-      125.4908
-    ],
-    "dist": 2650,
     "bbox": [
-      125.466812,
-      7.062795,
-      125.514788,
-      7.110405
+      125.440624,
+      7.035581,
+      125.540935,
+      7.097582
     ]
   },
   "graph_file": "mintal_running_raw.graphml",
-  "node_count": 2786,
-  "edge_count": 7254,
+  "node_count": 6307,
+  "edge_count": 16588,
   "validation": {
     "area": "mintal",
     "activity": "running",
-    "nodes": 2786,
-    "edges": 7254,
+    "nodes": 6307,
+    "edges": 16588,
     "has_nodes": true,
     "has_edges": true,
     "landmarks": {
       "area": "mintal",
       "activity": "running",
-      "landmark_count": 24,
+      "landmark_count": 26,
       "count_ok": true,
-      "max_snap_distance_m": 98.34885402002506,
+      "max_snap_distance_m": 218.60002927400902,
       "snap_ok": true,
       "invalid_snapshot_ids": [],
       "drifted_ids": [],
-      "pending_snapshot_ids": 24,
+      "pending_snapshot_ids": 2,
       "flat_pair_present": true,
       "flat_pair_nodes_valid": true,
       "ok": true
