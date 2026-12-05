@@ -1,0 +1,420 @@
+{
+ "schema_version": 1,
+ "description": "Mock demo network: fictional roads laid out near Mintal, built by src/demo_network.py so each hill setting picks a different route. Edge length >= straight-line distance, so A* stays exact.",
+ "nodes": [
+  {
+   "id": "demo_campus_gate",
+   "y": 7.09,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_campus_loop",
+   "y": 7.09,
+   "x": 125.5118628,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_campus_loop_steep_1",
+   "y": 7.09,
+   "x": 125.5020863,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_campus_loop_steep_2",
+   "y": 7.09,
+   "x": 125.5064314,
+   "elevation": 220.0
+  },
+  {
+   "id": "demo_campus_loop_steep_3",
+   "y": 7.09,
+   "x": 125.5107765,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_campus_loop_rolling_1",
+   "y": 7.0885268,
+   "x": 125.5064314,
+   "elevation": 140.0
+  },
+  {
+   "id": "demo_campus_loop_flat_1",
+   "y": 7.091581,
+   "x": 125.5064314,
+   "elevation": 102.0
+  },
+  {
+   "id": "demo_5k_turnaround",
+   "y": 7.0630507,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_5k_turnaround_steep_1",
+   "y": 7.0846101,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_5k_turnaround_steep_2",
+   "y": 7.0765253,
+   "x": 125.501,
+   "elevation": 250.0
+  },
+  {
+   "id": "demo_5k_turnaround_steep_3",
+   "y": 7.0684405,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_5k_turnaround_rolling_1",
+   "y": 7.0765253,
+   "x": 125.4973429,
+   "elevation": 160.0
+  },
+  {
+   "id": "demo_5k_turnaround_flat_1",
+   "y": 7.0765253,
+   "x": 125.5048382,
+   "elevation": 105.0
+  },
+  {
+   "id": "demo_10k_turnaround",
+   "y": 7.09,
+   "x": 125.446686,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_10k_turnaround_steep_1",
+   "y": 7.09,
+   "x": 125.4874215,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_10k_turnaround_steep_2",
+   "y": 7.09,
+   "x": 125.473843,
+   "elevation": 350.0
+  },
+  {
+   "id": "demo_10k_turnaround_steep_3",
+   "y": 7.09,
+   "x": 125.4602645,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_10k_turnaround_rolling_1",
+   "y": 7.0972584,
+   "x": 125.473843,
+   "elevation": 180.0
+  },
+  {
+   "id": "demo_10k_turnaround_flat_1",
+   "y": 7.0825261,
+   "x": 125.473843,
+   "elevation": 105.0
+  },
+  {
+   "id": "demo_half_marathon",
+   "y": 7.2037262,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_half_marathon_steep_1",
+   "y": 7.1199138,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_half_marathon_steep_2",
+   "y": 7.1468631,
+   "x": 125.501,
+   "elevation": 600.0
+  },
+  {
+   "id": "demo_half_marathon_steep_3",
+   "y": 7.1738124,
+   "x": 125.501,
+   "elevation": 100.0
+  },
+  {
+   "id": "demo_half_marathon_rolling_1",
+   "y": 7.1468631,
+   "x": 125.516389,
+   "elevation": 220.0
+  },
+  {
+   "id": "demo_half_marathon_flat_1",
+   "y": 7.1468631,
+   "x": 125.4852852,
+   "elevation": 110.0
+  }
+ ],
+ "edges": [
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_campus_loop_steep_1",
+   "length": 200.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_loop_steep_1",
+   "v": "demo_campus_loop_steep_2",
+   "length": 800.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_loop_steep_2",
+   "v": "demo_campus_loop_steep_3",
+   "length": 800.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_loop_steep_3",
+   "v": "demo_campus_loop",
+   "length": 200.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_campus_loop_rolling_1",
+   "length": 1025.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_loop_rolling_1",
+   "v": "demo_campus_loop",
+   "length": 1025.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_campus_loop_flat_1",
+   "length": 1100.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_loop_flat_1",
+   "v": "demo_campus_loop",
+   "length": 1100.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_5k_turnaround_steep_1",
+   "length": 1000.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_5k_turnaround_steep_1",
+   "v": "demo_5k_turnaround_steep_2",
+   "length": 1500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_5k_turnaround_steep_2",
+   "v": "demo_5k_turnaround_steep_3",
+   "length": 1500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_5k_turnaround_steep_3",
+   "v": "demo_5k_turnaround",
+   "length": 1000.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_5k_turnaround_rolling_1",
+   "length": 2525.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_5k_turnaround_rolling_1",
+   "v": "demo_5k_turnaround",
+   "length": 2525.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_5k_turnaround_flat_1",
+   "length": 2650.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_5k_turnaround_flat_1",
+   "v": "demo_5k_turnaround",
+   "length": 2650.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_10k_turnaround_steep_1",
+   "length": 2500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_10k_turnaround_steep_1",
+   "v": "demo_10k_turnaround_steep_2",
+   "length": 2500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_10k_turnaround_steep_2",
+   "v": "demo_10k_turnaround_steep_3",
+   "length": 2500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_10k_turnaround_steep_3",
+   "v": "demo_10k_turnaround",
+   "length": 2500.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_10k_turnaround_rolling_1",
+   "length": 5050.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_10k_turnaround_rolling_1",
+   "v": "demo_10k_turnaround",
+   "length": 5050.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_10k_turnaround_flat_1",
+   "length": 5200.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_10k_turnaround_flat_1",
+   "v": "demo_10k_turnaround",
+   "length": 5200.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_half_marathon_steep_1",
+   "length": 5550.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_half_marathon_steep_1",
+   "v": "demo_half_marathon_steep_2",
+   "length": 5000.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_half_marathon_steep_2",
+   "v": "demo_half_marathon_steep_3",
+   "length": 5000.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_half_marathon_steep_3",
+   "v": "demo_half_marathon",
+   "length": 5550.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_half_marathon_rolling_1",
+   "length": 10625.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_half_marathon_rolling_1",
+   "v": "demo_half_marathon",
+   "length": 10625.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_campus_gate",
+   "v": "demo_half_marathon_flat_1",
+   "length": 10850.0,
+   "bidirectional": true
+  },
+  {
+   "u": "demo_half_marathon_flat_1",
+   "v": "demo_half_marathon",
+   "length": 10850.0,
+   "bidirectional": true
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "demo_campus_gate",
+   "name": "Campus Gate",
+   "area": "demo",
+   "lat": 7.09,
+   "lon": 125.501,
+   "node_ids": {
+    "running": "demo_campus_gate"
+   }
+  },
+  {
+   "id": "demo_campus_loop",
+   "name": "Campus Loop Point (2 km)",
+   "area": "demo",
+   "lat": 7.09,
+   "lon": 125.5118628,
+   "node_ids": {
+    "running": "demo_campus_loop"
+   }
+  },
+  {
+   "id": "demo_5k_turnaround",
+   "name": "5K Turnaround",
+   "area": "demo",
+   "lat": 7.0630507,
+   "lon": 125.501,
+   "node_ids": {
+    "running": "demo_5k_turnaround"
+   }
+  },
+  {
+   "id": "demo_10k_turnaround",
+   "name": "10K Turnaround",
+   "area": "demo",
+   "lat": 7.09,
+   "lon": 125.446686,
+   "node_ids": {
+    "running": "demo_10k_turnaround"
+   }
+  },
+  {
+   "id": "demo_half_marathon",
+   "name": "Half Marathon Point (21.1 km)",
+   "area": "demo",
+   "lat": 7.2037262,
+   "lon": 125.501,
+   "node_ids": {
+    "running": "demo_half_marathon"
+   }
+  }
+ ],
+ "pairs": {
+  "campus_loop": [
+   "demo_campus_gate",
+   "demo_campus_loop"
+  ],
+  "5k_turnaround": [
+   "demo_campus_gate",
+   "demo_5k_turnaround"
+  ],
+  "10k_turnaround": [
+   "demo_campus_gate",
+   "demo_10k_turnaround"
+  ],
+  "half_marathon": [
+   "demo_campus_gate",
+   "demo_half_marathon"
+  ]
+ }
+}

@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 TOY_GRAPH = ROOT / "data" / "toy" / "toy_mintal.json"
+DEMO_GRAPH = ROOT / "data" / "demo" / "demo_network.json"  # built by src/demo_network.py
 LANDMARKS_FILE = DATA_PROCESSED / "landmarks.json"
 RESULTS_DIR = ROOT / "results"
 

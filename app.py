@@ -1,6 +1,8 @@
 """Hill Yeah command-line app: pick two landmarks and a hill setting, get a rated route.
 
     python app.py                         # interactive, toy network (no internet needed)
+    python app.py --area demo --start demo_campus_gate --dest demo_5k_turnaround \\
+                  --hill low              # mock demo network: each hill setting differs
     python app.py --area mintal           # interactive, processed Mintal graph
     python app.py --area mintal --start mintal_public_market \\
                   --dest mintal_national_high_school --hill high
@@ -17,7 +19,7 @@ from src import data_loader, landmarks
 from src.preprocessing import prepare_graph
 from src.route_service import NoRouteError, RouteRequest, RouteServiceError, run_route_service
 
-AREAS = ("toy", "mintal")
+AREAS = ("toy", "demo", "mintal")
 PATH_PREVIEW = 4  # nodes shown at each end of a long path
 
 
@@ -34,6 +36,10 @@ def load_dataset(area):
     if area == "toy":
         G, _ = prepare_graph(data_loader.load_toy_graph())
         data = landmarks.toy_landmarks(G)
+    elif area == "demo":
+        # Mock network with its own landmarks, built by src/demo_network.py.
+        G, _ = prepare_graph(data_loader.load_toy_graph(config.DEMO_GRAPH))
+        data = landmarks.load_landmarks(config.DEMO_GRAPH)
     else:
         try:
             G = data_loader.load_processed(area, "running")

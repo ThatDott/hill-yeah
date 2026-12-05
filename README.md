@@ -41,6 +41,27 @@ python -m pytest -q              # run the tests
 Run `python app.py --help` for all options (`--start`, `--dest`, `--hill`, `--full-path`,
 `--map`, `--open`). For maps, see [Route maps](#route-maps).
 
+## Demo network (mock data)
+
+Real Mintal is too gentle to show the hill setting or the harder ratings, so `--area demo`
+loads a mock network (`data/demo/demo_network.json`, fictional roads built by
+`python -m src.demo_network`). From Campus Gate, four destinations sit at 2 km, 5K, 10K and
+half-marathon distance, each reachable by a steep, a rolling or a flat route. Each hill
+setting picks a different one:
+
+| Destination | `distance_only` (steep) | `low` (rolling) | `high` (flat) |
+|---|---|---|---|
+| Campus Loop Point (2 km) | 2.00 km, 120 m: 2.4 Moderate | 2.05 km, 40 m: 1.6 Easy | 2.20 km, 2 m: 1.4 Easy |
+| 5K Turnaround | 5.00 km, 150 m: 3.0 Hard | 5.05 km, 60 m: 2.2 Moderate | 5.30 km, 5 m: 2.0 Moderate |
+| 10K Turnaround | 10.0 km, 250 m: 4.2 Very Hard | 10.1 km, 80 m: 3.7 Hard | 10.4 km, 5 m: 3.0 Hard |
+| Half Marathon Point | 21.1 km, 500 m: 5.0 Very Hard | 21.25 km, 120 m: 4.7 Very Hard | 21.7 km, 10 m: 4.0 Very Hard |
+
+```bash
+python app.py --area demo --start demo_campus_gate --dest demo_5k_turnaround --hill distance_only
+python app.py --area demo --start demo_campus_gate --dest demo_5k_turnaround --hill low
+python app.py --area demo --start demo_campus_gate --dest demo_5k_turnaround --hill high
+```
+
 ## Using the real Mintal map
 
 The processed Mintal graph is included in `data/processed/`, so this works straight away:
@@ -161,7 +182,7 @@ Maps are saved in `outputs/maps/`, which is git-ignored.
 app.py          command-line app
 config.py       settings (study area, hill weights, thresholds)
 src/            routing, data loading, expert system, evaluation
-data/           toy network, landmarks, cached map data
+data/           toy and demo networks, landmarks, cached map data
 tests/          unit tests
 docs/           detailed documentation
 ```
