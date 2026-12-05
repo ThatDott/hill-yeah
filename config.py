@@ -23,10 +23,12 @@ RAW_METADATA_SUFFIX = "_raw.json"
 # center = (lat, lon); dist = radius in metres around the centre.
 # TODO(both): confirm the centre points on a map before downloading.
 STUDY_AREAS = {
+    # Covers the UP Mindanao campus and central Mintal: the team's 24 Google Earth points
+    # (data/processed/landmarks.json) plus about 500 m of margin.
     "mintal": {
-        "center": (7.0900, 125.5010),
-        "dist": 1500,
-        "bbox": (125.487423, 7.076526, 125.514577, 7.103474),
+        "center": (7.0866, 125.4908),
+        "dist": 2650,
+        "bbox": (125.466812, 7.062795, 125.514788, 7.110405),
     },
     # "catalunan_grande": {"center": (..., ...), "dist": 1500},
     # "coastal_road": {"center": (..., ...), "dist": 1500},

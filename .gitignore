@@ -8,3 +8,6 @@ __pycache__/
 
 # Generated route maps
 outputs/
+
+# OSMnx HTTP cache from OSM downloads
+cache/

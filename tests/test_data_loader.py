@@ -80,9 +80,9 @@ def test_ensure_raw_network_caches_and_reloads(fake_osm):
 
     metadata = data_loader.load_raw_metadata("mintal", "running")
     assert metadata["downloaded_on"] == datetime.now(timezone.utc).date().isoformat()
-    assert metadata["query"]["center"] == [7.09, 125.501]
+    assert metadata["query"]["center"] == list(config.STUDY_AREAS["mintal"]["center"])
     assert metadata["query"]["bbox"] == list(config.STUDY_AREAS["mintal"]["bbox"])
-    assert metadata["study_area"]["dist"] == 1500
+    assert metadata["study_area"]["dist"] == config.STUDY_AREAS["mintal"]["dist"]
     assert metadata["validation"]["ok"] is True
 
     cached = data_loader.ensure_raw_network("mintal", "running")

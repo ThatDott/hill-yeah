@@ -10,7 +10,7 @@ Data sources, cache schemas, DEM processing, hill-penalty settings, routing base
 | Processed road network | Raw graph plus DEM elevations and edge grades | `data/processed/<area>_<activity>.graphml` |
 | Elevation | Mapzen Terrain Tiles / Tilezen Skadi tile N07E125, SRTM-derived 1 arc-second grid; provenance and download date in the JSON sidecar | `data/raw/dem_N07E125.tif` (not committed) |
 | Toy network | hand-built, fictional roads near Mintal | `data/toy/toy_mintal.json` |
-| Landmarks | OSM-derived place listings + nearest-node snapshot | `data/processed/landmarks.json` |
+| Landmarks | 24 Google Earth placemarks chosen by the team (UP Mindanao campus and central Mintal) + nearest-node snapshot | `data/processed/landmarks.json` |
 
 ## Processed and toy data schema
 
@@ -84,11 +84,11 @@ unknown node, wrong graph type, or invalid edge cost raises `ValueError`.
 ## Raw OSM cache
 
 `python -m src.data_loader mintal running --raw-only` calls
-`osmnx.graph_from_point` with `center=(7.0900, 125.5010)`, `dist=1500`,
+`osmnx.graph_from_point` with `center=(7.0866, 125.4908)`, `dist=2650`,
 `dist_type="bbox"`, `network_type="walk"`, `simplify=True`, and the running
 highway filter from `config.CUSTOM_FILTERS` (footpaths, paths, pedestrian and
 residential roads, local connectors, and major roads with walkable ways). The
-equivalent boundary is `(125.487423, 7.076526, 125.514577, 7.103474)`.
+equivalent boundary is `(125.466812, 7.062795, 125.514788, 7.110405)`.
 Running is the only supported activity.
 
 The GraphML file is the raw cache; the JSON sidecar records the exact query,
@@ -132,13 +132,26 @@ the DEM. `load_processed()` restores numeric/boolean attribute types on load.
 
 ## Study area and landmarks
 
-`config.STUDY_AREAS["mintal"]` fixes the area as a 1500 m radius around
-(7.0900, 125.5010); its `bbox` is the equivalent `(west, south, east, north)` box.
-`data/processed/landmarks.json` records 11 named landmarks (name, lat, lon) and two
-named pairs: `hilly_demo` and `flat_test`. The flat pair
-(`gabbys_garden` → `mintal_public_market`) is a candidate lowland section whose grades
-can now be checked numerically on the processed graph with
-`src.landmarks.flat_area_report()`.
+`config.STUDY_AREAS["mintal"]` fixes the area as a square reaching 2650 m from
+(7.0866, 125.4908); its `bbox` is the equivalent `(west, south, east, north)` box. It
+covers the UP Mindanao campus (about 150–235 m elevation) and central Mintal (about
+100–130 m), so routes between them climb up to about 170 m.
+
+`data/processed/landmarks.json` records 24 landmarks the team placed in Google Earth
+(exported to KML on 2026-12-06): 11 on the UP Mindanao campus and 13 around Mintal. Each
+keeps its Google Earth elevation (`google_earth_elevation_m`) as a cross-check only:
+the DEM agrees within 13 m at every landmark (mean +2.3 m). Routing uses DEM elevations.
+
+Two named pairs were chosen from the rebuilt graph:
+
+| Pair | Route | Distance | Climb | Rating |
+|---|---|---|---|---|
+| `hilly_demo` | Dunkin Donuts → Sports Complex | 6.2 km | 168 m | 3.1 Hard |
+| `flat_test` | Minute Burger → UPub | 1.1 km | 7 m (max grade 1.5%) | Easy |
+
+The optional `flat_area` bbox was removed: the earlier candidate did not meet its own
+grade limit, and `flat_test` is the verified flat case. `flat_area_report()` returns
+`None` when no `flat_area` is recorded.
 
 Each landmark stores `node_ids` for the `running` (walk) graph from one OSM snapshot. Because node IDs can drift when the graph is
 re-downloaded, `src.landmarks` resolves coordinates with

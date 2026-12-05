@@ -69,8 +69,8 @@ Each route can be saved as an interactive map. It shows:
 ### 1. Plan a route and open its map
 
 ```bash
-python app.py --area mintal --start mintal_public_market \
-              --dest mintal_elementary_school --hill high --open
+python app.py --area mintal --start dunkin_donuts \
+              --dest sports_complex --hill high --open
 ```
 
 This prints the route as usual, saves the map to
@@ -108,7 +108,7 @@ from src.route_service import RouteRequest, run_route_service
 G = data_loader.load_processed("mintal", "running")
 data = landmarks.load_landmarks()
 result = run_route_service(
-    G, RouteRequest("mintal_public_market", "mintal_elementary_school", "high"), data
+    G, RouteRequest("dunkin_donuts", "sports_complex", "high"), data
 )
 names = {lm["id"]: lm["name"] for lm in landmarks.landmarks_for("mintal", data)}
 
