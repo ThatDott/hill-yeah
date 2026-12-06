@@ -5,7 +5,6 @@ Tables (each reproducible from the committed data, seeded with config.RANDOM_SEE
   2. Efficiency: nodes expanded and runtime, A* vs UCS (A* with zero heuristic), per w
   3. Route quality: distance, elevation gain, max sustained grade, extra distance %
      vs the shortest-distance baseline (`cases` below)
-  4. Rating quality vs human ratings: src/human_validation.py
 
 Tables 1 and 2 are produced by the optimality validation below:
 

@@ -1,4 +1,4 @@
-# Phase 5: Testing and evaluation (#19–#23)
+# Phase 5: Testing and evaluation (#19–#21)
 
 Everything runs on the real Mintal map (Lipadas River to the Bago Aplaya coast, 27
 landmarks) and is reproducible from the committed data:
@@ -6,8 +6,6 @@ landmarks) and is reproducible from the committed data:
 ```bash
 python -m src.evaluation cases                 # #19, #20, #21 -> results/*.csv
 python -m pytest -q tests/test_system_cases.py # #19 as automated tests
-python -m src.human_validation materials       # #22 -> validation/, answer key
-python -m src.human_validation analyze         # #23, once validation/responses.csv exists
 ```
 
 | File | What it does |
@@ -15,10 +13,6 @@ python -m src.human_validation analyze         # #23, once validation/responses.
 | `src/test_cases.py` | The 15 system test cases: inputs, written expectation, pass/fail check |
 | `src/evaluation.py` (`cases`) | Runs them and writes the #19–#21 tables |
 | `tests/test_system_cases.py` | The same cases as pytest tests |
-| `src/human_validation.py` | #22 materials (images, form text, answer key) and #23 analysis |
-| `validation/RATING_GUIDE.md` | Rating guide for the runners |
-| `validation/FORM.md` | Generated Google Form text, question by question |
-| `validation/routes/` | Map and elevation-profile image for each survey route |
 
 ## #19 System test cases
 
@@ -114,61 +108,3 @@ Every other row has the same path as the shortest-distance route (extra 0%).
   climb but used a steeper road, so the rating went up (e.g. 68 → 40 m of climb, but max
   grade 3.1% → 4.2%, Moderate → Hard). The test cases avoid this, but it is a limitation
   of the cost function worth discussing in the report.
-
-## #22 Human rating materials
-
-`python -m src.human_validation materials` writes everything for the Google Form. Route ids
-are shuffled with `config.RANDOM_SEED`, so R01–R12 say nothing about difficulty, and the
-images show no system rating. The interactive HTML maps are **not** used, because their
-summary panel shows the ratings.
-
-| Route | Start → finish | Distance | Climb | Why it is in the set |
-|---|---|---:|---:|---|
-| R01 | UPMin Entrance → Lipadas River | 5.15 km | 184 m | Moderate on both systems, large climb |
-| R02 | Basak Intersection → Sports Complex | 3.12 km | 123 m | Systems disagree (Moderate vs Easy) |
-| R03 | Kenkho Gym → EBL Dormitory | 2.30 km | 63 m | Systems disagree, short |
-| R04 | University Library → Basak Intersection | 1.76 km | 4 m | Short and flat |
-| R05 | Road point south of Rehab Center → Rehab Center | 6.05 km | 149 m | Systems disagree (Hard vs Moderate) |
-| R06 | Lipadas River → EBL Dormitory | 4.96 km | 7 m | Same distance as R12, flat |
-| R07 | Lipadas River → NAPOLCOM | 7.33 km | 13 m | Long and flat (downhill) |
-| R08 | Aquatics Center → Captain Ball | 2.99 km | 1 m | Medium and flat |
-| R09 | Lipadas River → Coast | 13.31 km | 59 m | R10 in reverse (downhill) |
-| R10 | Coast → Lipadas River | 13.31 km | 381 m | Longest climb, Very Hard |
-| R11 | Coast → Oblation | 9.08 km | 199 m | Systems disagree, long |
-| R12 | Dunkin Donuts → Sports Complex | 4.93 km | 156 m | Same distance as R06, hilly |
-
-The system ratings for these routes are in `results/human_validation/answer_key.csv`. **Do
-not share that file with raters.** The expert system and the baseline give different
-categories on 6 of the 12 routes (R02, R03, R05, R10, R11, R12), so the survey can show
-which one runners agree with.
-
-Steps:
-
-1. Create a Google Form following `validation/FORM.md`. Upload the two images per route
-   from `validation/routes/`, and paste `validation/RATING_GUIDE.md` into the form
-   description.
-2. Keep each question title starting with the route id (`R01: How hard is this route?`).
-   The analysis matches answers by that id.
-3. Send it to 2–3 experienced runners and ask them not to discuss it before submitting.
-4. When done: Responses > Download responses (.csv), saved as `validation/responses.csv`.
-
-## #23 Rating agreement
-
-`python -m src.human_validation analyze` reads `validation/responses.csv` and compares
-every human rating with both systems. It writes `results/human_validation/agreement.json`
-and `results/human_validation/confusion_matrices.png`, and prints:
-
-- **Exact agreement:** % of ratings where the system gave the same category as the human.
-- **Within one category:** % where it was the same or one category off.
-- **Confusion matrix** (rows = human, columns = system), one per system.
-- **Over/under-estimation:** how often the system rated harder or easier than the human,
-  overall and per human category.
-
-Each statistic is computed twice: over every individual rating (raters × routes) and over
-the consensus per route (the median category of the raters, rounding down on ties). With
-only 2–3 raters, the per-rating numbers use all the data, and the consensus shows
-agreement with the group's view. The comparison is fair because both systems are scored
-on the same routes, against the same ratings, with the same metrics.
-
-Status: waiting for the responses. The analysis code is tested on made-up data in
-`tests/test_human_validation.py`.

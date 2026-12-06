@@ -153,8 +153,6 @@ Maps are saved in `outputs/maps/`, which is git-ignored.
 | `python phase3_demo.py [mintal]` | Expert-system ratings demo |
 | `python -m src.evaluation optimality` | A* vs UCS vs Dijkstra; writes to `results/` |
 | `python -m src.evaluation cases` | Phase 5 test cases and route comparisons; writes to `results/` |
-| `python -m src.human_validation materials` | Route images and Google Form text for the runner survey |
-| `python -m src.human_validation analyze` | Agreement with the runners' ratings (needs `validation/responses.csv`) |
 | `python -m src.landmarks [--refresh]` | Inspect or refresh landmark node IDs |
 | `python -m src.map_visualizer serve [file]` | View saved route maps in the browser |
 
@@ -179,5 +177,5 @@ Key modules: `astar.py` (A*), `cost_function.py` (edge cost), `baseline.py`
 - [docs/DATA.md](docs/DATA.md): data sources, schemas, DEM processing, landmarks
 - [docs/VALIDATION.md](docs/VALIDATION.md): optimality validation method and results
 - [docs/KNOWLEDGE_BASE.md](docs/KNOWLEDGE_BASE.md): difficulty rules
-- [docs/PHASE_5.md](docs/PHASE_5.md): test cases, route comparison, human validation
+- [docs/PHASE_5.md](docs/PHASE_5.md): test cases, A* comparison, route comparison
 - [docs/AI_USE.md](docs/AI_USE.md), [docs/CONTRIBUTION_LOG.md](docs/CONTRIBUTION_LOG.md)
