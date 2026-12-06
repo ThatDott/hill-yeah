@@ -1,4 +1,4 @@
-"""Experiments for the report.                                              [Both - after Nov 18]
+"""Experiments for the report.
 
 Tables (each reproducible from the committed data, seeded with config.RANDOM_SEED):
   1. Optimality: A* cost == UCS cost == NetworkX Dijkstra cost, same cost function

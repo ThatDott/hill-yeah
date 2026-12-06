@@ -71,3 +71,19 @@ def test_prepare_graph_is_deterministic():
     assert first_report == second_report
     for u, v, k, data in first.edges(keys=True, data=True):
         assert data == second.edges[u, v, k]
+
+
+def test_toy_missing_elevation_is_filled():
+    """The toy file leaves node N without an elevation on purpose."""
+    G, report = prepare_graph(load_toy_graph())
+    assert report["missing_elevations"] == 1
+    assert G.nodes["N"]["elevation_filled"] is True
+    assert G.nodes["N"]["elevation"] is not None
+
+
+def test_grade_is_directed(toy):
+    """The same road climbs one way and descends the other by the same amount."""
+    up = next(iter(toy.get_edge_data("S", "H1").values()))
+    down = next(iter(toy.get_edge_data("H1", "S").values()))
+    assert up["rise"] > 0 and down["rise"] < 0
+    assert abs(up["rise"] + down["rise"]) < 1e-9

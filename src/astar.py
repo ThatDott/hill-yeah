@@ -1,4 +1,4 @@
-"""Custom A* search.                                                        [Member 1 - YOUR CODE]
+"""Custom A* search.
 
 Must NOT call networkx shortest-path functions. Use heapq for the frontier.
 
