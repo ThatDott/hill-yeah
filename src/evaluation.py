@@ -1,15 +1,10 @@
 """Experiments for the report.                                              [Both - after Nov 18]
 
-Planned tables (each run with config.RANDOM_SEED so the README can reproduce them):
+Tables (each reproducible from the committed data, seeded with config.RANDOM_SEED):
   1. Optimality: A* cost == UCS cost == NetworkX Dijkstra cost, same cost function
   2. Efficiency: nodes expanded and runtime, A* vs UCS (A* with zero heuristic), per w
   3. Route quality: distance, elevation gain, max sustained grade, extra distance %
-     vs the shortest-distance baseline
-  4. Rating quality: system vs distance-only baseline vs human ratings (confusion matrix,
-     agreement)
-
-Each test case should record: id, category (normal/edge/failure), area, start, goal,
-activity, w, expected behaviour, observed behaviour, pass/fail.
+     vs the shortest-distance baseline (`cases` below)
 
 Tables 1 and 2 are produced by the optimality validation below:
 
@@ -18,6 +13,15 @@ Tables 1 and 2 are produced by the optimality validation below:
 
 It writes results/optimality_validation.csv (one row per graph, pair and w) and
 results/optimality_summary.json, and exits with status 1 if any cost differs.
+
+Phase 5 (issues #19-#21) runs on the system test cases in src/test_cases.py:
+
+    python -m src.evaluation cases
+
+It writes results/test_cases.csv (#19: expected vs actual, pass/fail),
+results/case_algorithms.csv (#20: A* vs UCS vs Dijkstra on each routable case) and
+results/route_quality.csv (#21: elevation-aware vs shortest route at every hill
+setting), and exits with status 1 if a case fails or a cost differs.
 """
 import argparse
 import csv
@@ -49,6 +53,9 @@ COST_ABS_TOL = 1e-6
 
 CSV_FILE = "optimality_validation.csv"
 SUMMARY_FILE = "optimality_summary.json"
+CASES_FILE = "test_cases.csv"
+CASE_ALGORITHMS_FILE = "case_algorithms.csv"
+ROUTE_QUALITY_FILE = "route_quality.csv"
 
 
 def costs_equal(a: float, b: float) -> bool:
@@ -191,10 +198,7 @@ def save_results(rows, summary, out_dir=None):
     out_dir = config.RESULTS_DIR if out_dir is None else out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path, json_path = out_dir / CSV_FILE, out_dir / SUMMARY_FILE
-    with open(csv_path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv(rows, csv_path)
     with open(json_path, "w") as f:
         json.dump(_json_safe(summary), f, indent=2)
         f.write("\n")
@@ -229,13 +233,105 @@ def print_summary(summary):
     print(f"\nRows: {summary['total_rows']}  discrepancies: {summary['total_discrepancies']}")
 
 
+def write_csv(rows, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def route_quality_row(case, result):
+    """#21: one elevation-aware route against the shortest-distance route."""
+    a, s = result.elevation_aware, result.shortest_distance
+    fa, fs = a.features, s.features
+    extra = 0.0 if fs.distance_km == 0 else 100 * (fa.distance_km - fs.distance_km) / fs.distance_km
+    return {
+        "case": case.id, "route": f"{case.start} -> {case.dest}",
+        "hill": result.request.hill_setting, "w": result.w,
+        "same_path": a.path == s.path,
+        "shortest_km": round(fs.distance_km, 4), "aware_km": round(fa.distance_km, 4),
+        "extra_distance_pct": round(extra, 2),
+        "shortest_gain_m": round(fs.elevation_gain_m, 1), "aware_gain_m": round(fa.elevation_gain_m, 1),
+        "gain_saved_m": round(fs.elevation_gain_m - fa.elevation_gain_m, 1),
+        "shortest_max_grade": round(fs.max_sustained_grade, 4),
+        "aware_max_grade": round(fa.max_sustained_grade, 4),
+        "shortest_rating": f"{s.expert.score} {s.expert.category}",
+        "aware_rating": f"{a.expert.score} {a.expert.category}",
+    }
+
+
+def run_cases(G, data, repeats=5):
+    """Run every system test case; return (#19 rows, #20 rows, #21 rows)."""
+    from src.route_service import RouteRequest, run_route_service
+    from src.test_cases import CASES, case_row, run_case
+
+    case_rows, algorithm_rows, quality_rows, seen = [], [], [], set()
+    for case in CASES:
+        used, outcome = run_case(G, data, case)
+        case_rows.append(case_row(case, outcome))
+        if not outcome.ok or outcome.result.start_node == outcome.result.goal_node:
+            continue
+        r = outcome.result
+        algorithm_rows.append(compare_pair(used, r.start_node, r.goal_node, r.w, repeats,
+                                           "mintal_running", case.hill, case.id))
+        # #21 covers each unaltered route once, at all three hill settings.
+        if case.setup is None and (case.start, case.dest) not in seen:
+            seen.add((case.start, case.dest))
+            for setting in config.HILL_WEIGHTS:
+                result = run_route_service(G, RouteRequest(case.start, case.dest, setting), data)
+                quality_rows.append(route_quality_row(case, result))
+    return case_rows, algorithm_rows, quality_rows
+
+
+def print_cases(case_rows, algorithm_rows, quality_rows):
+    print(f"{'id':<4}{'result':<7}{'title':<48}actual")
+    for r in case_rows:
+        print(f"{r['id']:<4}{'PASS' if r['passed'] else 'FAIL':<7}{r['title']:<48}{r['actual']}")
+    print(f"\n{'case':<5}{'w':>4}{'cost':>11}{'equal':>7}{'A* exp':>8}{'UCS exp':>9}"
+          f"{'Dij exp':>9}{'reduc%':>8}{'A* ms':>8}{'UCS ms':>8}{'Dij ms':>8}")
+    for r in algorithm_rows:
+        print(f"{r['label']:<5}{r['w']:>4g}{r['cost_astar']:>11.1f}{str(r['costs_equal']):>7}"
+              f"{r['expanded_astar']:>8}{r['expanded_ucs']:>9}{r['expanded_dijkstra']:>9}"
+              f"{r['astar_expansion_reduction_pct']:>8.1f}{1000 * r['runtime_s_astar']:>8.2f}"
+              f"{1000 * r['runtime_s_ucs']:>8.2f}{1000 * r['runtime_s_dijkstra']:>8.2f}")
+    print(f"\n{'route':<48}{'hill':<14}{'km':>13}{'extra%':>8}{'climb m':>12}{'max grade':>15}  rating")
+    for r in quality_rows:
+        print(f"{r['route']:<48}{r['hill']:<14}{r['shortest_km']:>6.2f}>{r['aware_km']:<6.2f}"
+              f"{r['extra_distance_pct']:>8.2f}{r['shortest_gain_m']:>6.0f}>{r['aware_gain_m']:<5.0f}"
+              f"{r['shortest_max_grade']:>8.1%}>{r['aware_max_grade']:<6.1%}  "
+              f"{r['shortest_rating']} > {r['aware_rating']}")
+
+
+def main_cases(repeats):
+    from src import data_loader
+
+    G = data_loader.load_processed("mintal", "running")
+    case_rows, algorithm_rows, quality_rows = run_cases(G, landmarks.load_landmarks(), repeats)
+    paths = [write_csv(rows, config.RESULTS_DIR / name) for rows, name in (
+        (case_rows, CASES_FILE), (algorithm_rows, CASE_ALGORITHMS_FILE),
+        (quality_rows, ROUTE_QUALITY_FILE))]
+    print_cases(case_rows, algorithm_rows, quality_rows)
+    print("\nSaved " + ", ".join(str(p) for p in paths))
+    failed = [r["id"] for r in case_rows if not r["passed"]]
+    unequal = [r["label"] for r in algorithm_rows if not r["costs_equal"]]
+    if failed or unequal:
+        print(f"Failed cases: {failed}  cost discrepancies: {unequal}")
+    return 1 if failed or unequal else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     opt = sub.add_parser("optimality", help="validate A* against UCS and Dijkstra")
     opt.add_argument("--repeats", type=int, default=5, help="timing repeats (median kept)")
     opt.add_argument("--no-mintal", action="store_true", help="toy network only")
+    cases = sub.add_parser("cases", help="Phase 5 system test cases and route comparisons")
+    cases.add_argument("--repeats", type=int, default=5, help="timing repeats (median kept)")
     args = parser.parse_args(argv)
+    if args.command == "cases":
+        return main_cases(args.repeats)
 
     graphs = load_graphs(include_mintal=not args.no_mintal)
     info = {name: {"nodes": G.number_of_nodes(), "edges": G.number_of_edges(), "pairs": len(p)}

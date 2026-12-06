@@ -342,6 +342,17 @@
       "node_ids": {
         "running": 9084127575
       }
+    },
+    {
+      "id": "hill_avoid_start",
+      "name": "Road point south of Rehab Center",
+      "area": "mintal",
+      "lat": 7.04522,
+      "lon": 125.49705,
+      "source": "road node chosen by a route search (scratch script) for the hill-avoid demo; not a Google Earth placemark",
+      "node_ids": {
+        "running": 1513671991
+      }
     }
   ],
   "pairs": {
@@ -356,7 +367,11 @@
     "coast_to_hills": [
       "coastal_road_bago_aplaya",
       "lipadas_river"
+    ],
+    "hill_avoid_demo": [
+      "hill_avoid_start",
+      "rehab_center"
     ]
   },
-  "pairs_note": "Chosen from the rebuilt graph (2026-12-06, trunk roads included): hilly_demo climbs 156 m over 4.9 km (2.8 Moderate, baseline 1.9); flat_test is 0.9 km with 5-8 m of climb and at most 1.2% grade; coast_to_hills climbs 381 m over 13.3 km (Very Hard, and Hard in reverse)."
+  "pairs_note": "Chosen from the rebuilt graph (2026-12-06, trunk roads included): hilly_demo climbs 156 m over 4.9 km (2.8 Moderate, baseline 1.9); flat_test is 0.9 km with 5-8 m of climb and at most 1.2% grade; coast_to_hills climbs 381 m over 13.3 km (Very Hard, and Hard in reverse). hill_avoid_demo is where the high setting takes a mostly different road: +60 m of distance avoids an 8.2% climb (max sustained grade 5.0%), and the rating drops from 3.2 Hard to 2.9 Moderate."
 }
