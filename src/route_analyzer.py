@@ -1,4 +1,4 @@
-"""Turn a route (node path) into the features the expert system reasons over.   [Shared]
+"""Turn a route (node path) into the features the expert system reasons over.
 
 RouteFeatures is THE interface between routing and the expert system. The same
 analyzer is used for elevation-aware and shortest-distance routes, so both are
